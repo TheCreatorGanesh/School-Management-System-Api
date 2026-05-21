@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\SchoolAdmissions.Domain\SchoolAdmissions.Domain.csproj" />
+    <ProjectReference Include="..\SchoolAdmissions.Application\SchoolAdmissions.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="EventFlow" Version="0.85.5" />
+    <PackageReference Include="EventFlow.AspNetCore" Version="0.85.5" />
+    <PackageReference Include="EventFlow.PostgreSql" Version="0.85.5" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

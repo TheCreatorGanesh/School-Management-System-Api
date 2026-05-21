@@ -1,0 +1,50 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgress-schooladmissions
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - schooladmissions-network
+    restart: unless-stopped
+
+  # School Admissions API
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: api-schooladmissions
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      ConnectionStrings__PostgreSQL: ${ConnectionStrings__PostgreSQL}
+      ASPNETCORE_URLS: ${ASPNETCORE_URLS}
+    ports:
+      - "${API_PORT}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - schooladmissions-network
+    restart: unless-stopped
+    profiles:
+      - default
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  schooladmissions-network:
+    driver: bridge

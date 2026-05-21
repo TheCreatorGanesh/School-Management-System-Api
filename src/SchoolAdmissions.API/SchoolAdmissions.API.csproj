@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="EventFlow.AspNetCore" Version="0.85.5" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.2" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.4.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SchoolAdmissions.Domain\SchoolAdmissions.Domain.csproj" />
+    <ProjectReference Include="..\SchoolAdmissions.Application\SchoolAdmissions.Application.csproj" />
+    <ProjectReference Include="..\SchoolAdmissions.Infrastructure\SchoolAdmissions.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

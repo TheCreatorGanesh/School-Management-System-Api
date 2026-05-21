@@ -1,0 +1,48 @@
+# Build stage
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /app
+
+# Copy solution and project files
+COPY SchoolAdmissions.slnx .
+COPY src/SchoolAdmissions.Domain/SchoolAdmissions.Domain.csproj ./src/SchoolAdmissions.Domain/
+COPY src/SchoolAdmissions.Application/SchoolAdmissions.Application.csproj ./src/SchoolAdmissions.Application/
+COPY src/SchoolAdmissions.Infrastructure/SchoolAdmissions.Infrastructure.csproj ./src/SchoolAdmissions.Infrastructure/
+COPY src/SchoolAdmissions.API/SchoolAdmissions.API.csproj ./src/SchoolAdmissions.API/
+
+# Restore dependencies
+RUN dotnet restore
+
+# Copy all source files
+COPY src/ ./src/
+
+# Build the API project
+RUN dotnet build src/SchoolAdmissions.API/SchoolAdmissions.API.csproj -c Release -o /app/build
+
+# Publish stage
+FROM build AS publish
+RUN dotnet publish src/SchoolAdmissions.API/SchoolAdmissions.API.csproj -c Release -o /app/publish
+
+# Runtime stage
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+
+# Install curl for health checks
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+
+# Copy published app
+COPY --from=publish /app/publish .
+
+# Expose API port
+EXPOSE 8080
+EXPOSE 8443
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
+
+# Set environment variables
+ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_ENVIRONMENT=Production
+
+# Run the application
+ENTRYPOINT ["dotnet", "SchoolAdmissions.API.dll"]
