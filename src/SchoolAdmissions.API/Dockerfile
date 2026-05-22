@@ -2,15 +2,14 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:c0790639332692a0d56cdd81ed581cfd24d040d9839764c138994866df89a3b6 AS build
 WORKDIR /app
 
-# Copy solution and project files
-COPY SchoolAdmissions.slnx .
+# Copy project files for layer-cached restore
 COPY src/SchoolAdmissions.Domain/SchoolAdmissions.Domain.csproj ./src/SchoolAdmissions.Domain/
 COPY src/SchoolAdmissions.Application/SchoolAdmissions.Application.csproj ./src/SchoolAdmissions.Application/
 COPY src/SchoolAdmissions.Infrastructure/SchoolAdmissions.Infrastructure.csproj ./src/SchoolAdmissions.Infrastructure/
 COPY src/SchoolAdmissions.API/SchoolAdmissions.API.csproj ./src/SchoolAdmissions.API/
 
 # Restore dependencies
-RUN dotnet restore
+RUN dotnet restore src/SchoolAdmissions.API/SchoolAdmissions.API.csproj
 
 # Copy all source files
 COPY src/ ./src/
