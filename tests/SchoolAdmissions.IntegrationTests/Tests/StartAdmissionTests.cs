@@ -18,6 +18,19 @@ public sealed class StartAdmissionTests(AdmissionsApiFactory factory)
         var response = await Client.GetHealthAsync();
 
         response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
+        
+        var health = response.Content;
+        health.Should().NotBeNull();
+        health!.Status.Should().Be("Healthy");
+        health.Service.Should().Be("SchoolAdmissions.API");
+        health.Version.Should().Be("1.0.0");
+        health.Framework.Should().Contain("EventFlow");
+        health.Framework.Should().Contain("PostgreSQL");
+        health.Timestamp.Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromSeconds(5));
+        health.Dependencies.Should().NotBeNull();
+        health.Dependencies!.EventFlow.Should().Be("Initialized");
+        health.Dependencies.Database.Should().Be("Skipped (Testing environment)");
+        health.Reason.Should().BeNull();
     }
 
     // ── Happy-path ────────────────────────────────────────────────────────────

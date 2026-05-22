@@ -67,5 +67,5 @@ public interface IAdmissionsApiClient
 
     /// <summary>GET /health — Application health check.</summary>
     [Get("/health")]
-    Task<IApiResponse> GetHealthAsync(CancellationToken ct = default);
+    Task<ApiResponse<HealthCheckResponse>> GetHealthAsync(CancellationToken ct = default);
 }
