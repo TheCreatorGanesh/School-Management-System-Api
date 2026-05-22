@@ -1,6 +1,5 @@
 using EventFlow;
 using EventFlow.Queries;
-using EventFlow.ReadStores.InMemory.Queries;
 using Microsoft.AspNetCore.Mvc;
 using SchoolAdmissions.API.DTOs;
 using SchoolAdmissions.Application.Commands;
@@ -241,13 +240,19 @@ public sealed class AdmissionsController(
         [FromRoute] string id,
         CancellationToken cancellationToken)
     {
-        if (!TryParseAdmissionId(id, out _))
+        if (!TryParseAdmissionId(id, out var admissionId))
             return NotFound(NotFoundError(id));
 
-        // Query the in-memory read model store using EventFlow's InMemoryQuery
-        var query = new InMemoryQuery<AdmissionReadModel>(rm => rm.AdmissionId == id);
-        var results = await queryProcessor.ProcessAsync(query, cancellationToken);
-        var readModel = results.SingleOrDefault();
+        // ReadModelByIdQuery fetches directly by aggregate ID — no predicate scan needed.
+        // Works correctly with both InMemoryReadStore and persistent read model stores.
+        logger.LogWarning("[CTRL_DIAG] queryProcessor hash={Hash} ({Type})",
+            queryProcessor.GetHashCode(), queryProcessor.GetType().Name);
+
+        var query = new ReadModelByIdQuery<AdmissionReadModel>(admissionId!.Value);
+        var readModel = await queryProcessor.ProcessAsync(query, cancellationToken);
+
+        logger.LogWarning("[CTRL_DIAG] readModel={ReadModel}",
+            readModel != null ? System.Text.Json.JsonSerializer.Serialize(readModel) : "NULL");
 
         if (readModel is null)
             return NotFound(NotFoundError(id));

@@ -13,4 +13,8 @@
     <Project Path="src/SchoolAdmissions.Domain/SchoolAdmissions.Domain.csproj" />
     <Project Path="src/SchoolAdmissions.Infrastructure/SchoolAdmissions.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SchoolAdmissions.IntegrationTests/SchoolAdmissions.IntegrationTests.csproj" />
+    <Project Path="tests/SchoolAdmissions.UnitTests/SchoolAdmissions.UnitTests.csproj" />
+  </Folder>
 </Solution>

@@ -33,15 +33,20 @@ builder.Services.AddOpenApi(options =>
 });
 
 // ── EventFlow + PostgreSQL ────────────────────────────────────────────────────
-// This single call wires up:
-//   • EventFlow resolver (internal IoC)
-//   • PostgreSQL event store (the ONLY infrastructure dependency)
-//   • All aggregates, events, commands, handlers, read models
-//   • Bridges ICommandBus + IQueryProcessor into ASP.NET Core DI
-builder.Services.AddSchoolAdmissionsEventFlow(builder.Configuration);
+// Skipped in the "Testing" environment — the WebApplicationFactory in integration
+// tests overrides these registrations via ConfigureTestServices with FilesEventStore.
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    // This single call wires up:
+    //   • EventFlow resolver (internal IoC)
+    //   • PostgreSQL event store (the ONLY infrastructure dependency)
+    //   • All aggregates, events, commands, handlers, read models
+    //   • Bridges ICommandBus + IQueryProcessor into ASP.NET Core DI
+    builder.Services.AddSchoolAdmissionsEventFlow(builder.Configuration);
 
-// ── Run PostgreSQL schema migration before server starts serving requests ─────
-builder.Services.AddHostedService<DatabaseMigratorService>();
+    // ── Run PostgreSQL schema migration before server starts serving requests ─────
+    builder.Services.AddHostedService<DatabaseMigratorService>();
+}
 
 var app = builder.Build();
 
@@ -93,3 +98,6 @@ app.MapGet("/health", () => Results.Ok(new
 })).WithName("HealthCheck").WithTags("Infrastructure");
 
 app.Run();
+
+// Expose Program for use with WebApplicationFactory<Program> in integration tests
+public partial class Program { }
