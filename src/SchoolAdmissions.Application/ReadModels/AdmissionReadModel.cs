@@ -26,28 +26,28 @@ public sealed class AdmissionReadModel
       IAmReadModelFor<AdmissionAggregate, AdmissionId, AdmissionApplicationRejected>
 {
     // ─── Projection identity ──────────────────────────────────────────────────
-    public string AdmissionId { get; private set; } = string.Empty;
+    public string AdmissionId { get; set; } = string.Empty;
 
     // ─── Kid fields ───────────────────────────────────────────────────────────
-    public string KidFullName { get; private set; } = string.Empty;
-    public DateOnly KidDateOfBirth { get; private set; }
-    public string Grade { get; private set; } = string.Empty;
-    public string AcademicYear { get; private set; } = string.Empty;
+    public string KidFullName { get; set; } = string.Empty;
+    public DateOnly KidDateOfBirth { get; set; }
+    public string Grade { get; set; } = string.Empty;
+    public string AcademicYear { get; set; } = string.Empty;
 
     // ─── Status / lifecycle ───────────────────────────────────────────────────
-    public string Status { get; private set; } = ApplicationStatus.Draft.ToString();
-    public DateTimeOffset StartedAt { get; private set; }
-    public DateTimeOffset? SubmittedAt { get; private set; }
-    public DateTimeOffset? ReviewStartedAt { get; private set; }
-    public DateTimeOffset? DecidedAt { get; private set; }
+    public string Status { get; set; } = ApplicationStatus.Draft.ToString();
+    public DateTimeOffset StartedAt { get; set; }
+    public DateTimeOffset? SubmittedAt { get; set; }
+    public DateTimeOffset? ReviewStartedAt { get; set; }
+    public DateTimeOffset? DecidedAt { get; set; }
 
     // ─── Officers ─────────────────────────────────────────────────────────────
-    public string? ReviewingOfficerId { get; private set; }
-    public string? DecidingOfficerId { get; private set; }
-    public string? DecisionRemarks { get; private set; }
+    public string? ReviewingOfficerId { get; set; }
+    public string? DecidingOfficerId { get; set; }
+    public string? DecisionRemarks { get; set; }
 
     // ─── Guardians ────────────────────────────────────────────────────────────
-    public List<GuardianSummary> Guardians { get; private set; } = [];
+    public List<GuardianSummary> Guardians { get; set; } = [];
 
     // ─────────────────────────────────────────────────────────────────────────
     // IAmReadModelFor Apply overloads — EventFlow calls these in order for each

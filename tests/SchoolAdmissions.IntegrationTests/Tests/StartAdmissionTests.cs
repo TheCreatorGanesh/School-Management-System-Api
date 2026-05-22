@@ -1,0 +1,91 @@
+using FluentAssertions;
+using SchoolAdmissions.IntegrationTests.Fixtures;
+
+namespace SchoolAdmissions.IntegrationTests.Tests;
+
+/// <summary>
+/// Integration tests for <c>POST /api/admissions/start</c>.
+/// Verifies HTTP status codes, response body shape, and validation behaviour.
+/// </summary>
+public sealed class StartAdmissionTests(AdmissionsApiFactory factory)
+    : IntegrationTestBase(factory)
+{
+    // ── Health check ──────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task HealthCheck_ReturnsOk()
+    {
+        var response = await Client.GetHealthAsync();
+
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
+    }
+
+    // ── Happy-path ────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task StartAdmission_WithValidRequest_Returns201Created()
+    {
+        var request = ValidStartRequest();
+
+        var response = await Client.StartAdmissionAsync(request);
+
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+        response.Content.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task StartAdmission_ReturnsCorrectKidNameAndDraftStatus()
+    {
+        var response = await Client.StartAdmissionAsync(ValidStartRequest());
+
+        var body = response.Content!;
+        body.KidFullName.Should().Be("Emma Johnson");
+        body.Status.Should().Be("Draft");
+        body.AdmissionId.Should().NotBeNullOrWhiteSpace();
+        body.StartedAt.Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(1));
+    }
+
+    [Fact]
+    public async Task StartAdmission_EachCall_ReturnsUniqueAdmissionId()
+    {
+        var r1 = await Client.StartAdmissionAsync(ValidStartRequest());
+        var r2 = await Client.StartAdmissionAsync(ValidStartRequest());
+
+        r1.Content!.AdmissionId.Should().NotBe(r2.Content!.AdmissionId);
+    }
+
+    // ── Age boundary invariants ───────────────────────────────────────────────
+
+    [Theory]
+    [InlineData(3)]  // lower boundary — valid
+    [InlineData(18)] // upper boundary — valid
+    public async Task StartAdmission_WithAgeBoundary_Returns201(int age)
+    {
+        var response = await Client.StartAdmissionAsync(ValidStartRequest(age));
+
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
+    }
+
+    [Theory]
+    [InlineData(2)]  // one below lower boundary — invalid
+    [InlineData(19)] // one above upper boundary — invalid
+    public async Task StartAdmission_WithAgeOutOfRange_Returns400(int age)
+    {
+        var response = await Client.StartAdmissionAsync(ValidStartRequest(age));
+
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
+    }
+
+    // ── Request validation (model binding) ────────────────────────────────────
+
+    [Fact]
+    public async Task StartAdmission_WithInvalidAcademicYearFormat_Returns400()
+    {
+        // AcademicYear must match ^\d{4}-\d{4}$
+        var request = ValidStartRequest() with { AcademicYear = "2025/26" };
+
+        var response = await Client.StartAdmissionAsync(request);
+
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
+    }
+}
