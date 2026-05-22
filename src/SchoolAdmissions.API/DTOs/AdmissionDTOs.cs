@@ -109,6 +109,23 @@ public sealed record RejectAdmissionRequest(
     string RejectionReason
 );
 
+// ── Health Check ──────────────────────────────────────────────────────────────
+
+public sealed record HealthCheckDependencies(
+    string Database,
+    string EventFlow
+);
+
+public sealed record HealthCheckResponse(
+    string Status,
+    string Service,
+    string Version,
+    string Framework,
+    DateTimeOffset Timestamp,
+    HealthCheckDependencies Dependencies,
+    string? Reason = null
+);
+
 // ── Error ─────────────────────────────────────────────────────────────────────
 
 public sealed record ErrorResponse(
