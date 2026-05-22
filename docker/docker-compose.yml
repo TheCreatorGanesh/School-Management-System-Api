@@ -24,8 +24,9 @@ services:
   api:
     build:
       context: ..
-      dockerfile: docker/Dockerfile
+      dockerfile: src/SchoolAdmissions.API/Dockerfile
     container_name: api-schooladmissions
+    image: schooladmissions-api:latest
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
       ConnectionStrings__PostgreSQL: ${ConnectionStrings__PostgreSQL}
@@ -38,8 +39,6 @@ services:
     networks:
       - schooladmissions-network
     restart: unless-stopped
-    profiles:
-      - default
 
 volumes:
   postgres_data:
