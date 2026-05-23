@@ -25,7 +25,7 @@ public sealed class AdmissionAggregateInvariantTests
     private static KidDetails ValidKid(int ageYears = 8) =>
         KidDetails.Create(
             "Emma Johnson",
-            DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-ageYears)),
+            DateTime.UtcNow.AddYears(-ageYears),
             "Grade 3");
 
     private static GuardianContact PrimaryGuardian() =>
@@ -44,7 +44,7 @@ public sealed class AdmissionAggregateInvariantTests
     public void StartApplication_WithTooYoungKid_ThrowsInvalidAgeException(int age)
     {
         var agg = NewAggregate();
-        var youngKid = () => KidDetails.Create("Baby", DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-age)), "PreK");
+        var youngKid = () => KidDetails.Create("Baby", DateTime.UtcNow.AddYears(-age), "PreK");
 
         youngKid.Should().Throw<InvalidAgeException>();
     }
@@ -54,7 +54,7 @@ public sealed class AdmissionAggregateInvariantTests
     [InlineData(25)]
     public void StartApplication_WithTooOldKid_ThrowsInvalidAgeException(int age)
     {
-        var oldKid = () => KidDetails.Create("Senior", DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-age)), "Grade 12");
+        var oldKid = () => KidDetails.Create("Senior", DateTime.UtcNow.AddYears(-age), "Grade 12");
 
         oldKid.Should().Throw<InvalidAgeException>();
     }

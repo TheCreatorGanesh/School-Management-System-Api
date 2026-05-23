@@ -15,7 +15,7 @@ public sealed record StartAdmissionRequest(
     string KidFullName,
 
     [Required]
-    DateOnly DateOfBirth,
+    DateTime DateOfBirth,
 
     [Required, MinLength(1), MaxLength(20)]
     string Grade,

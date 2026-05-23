@@ -56,8 +56,8 @@ public static class EventFlowRegistrationExtensions
             // ④ Command handlers
             .AddCommandHandlers(typeof(StartAdmissionCommandHandler).Assembly)
 
-            // ⑤ In-memory read model (swap to UsePostgreSqlReadModel for persistent reads)
-            .UseInMemoryReadStoreFor<AdmissionReadModel>()
+            // ⑤ PostgreSQL read model — one row per admission in the admission table
+            .UsePostgreSqlReadModel<AdmissionReadModel>()
 
             // ⑥ Build the EventFlow internal resolver
             .CreateResolver(validateRegistrations: false);

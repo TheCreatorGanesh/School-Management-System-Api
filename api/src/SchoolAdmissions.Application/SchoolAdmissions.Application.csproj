@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="EventFlow" Version="0.85.5" />
+    <PackageReference Include="EventFlow.PostgreSql" Version="0.85.5" />
   </ItemGroup>
 
   <PropertyGroup>

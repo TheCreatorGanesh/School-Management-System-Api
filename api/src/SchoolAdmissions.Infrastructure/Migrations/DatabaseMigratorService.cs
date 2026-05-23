@@ -1,5 +1,4 @@
 using EventFlow.PostgreSql;
-using EventFlow.PostgreSql.Connections;
 using EventFlow.PostgreSql.EventStores;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -7,13 +6,8 @@ using Microsoft.Extensions.Logging;
 namespace SchoolAdmissions.Infrastructure.Migrations;
 
 /// <summary>
-/// A hosted background service that runs PostgreSQL event-store schema migration
-/// automatically at application startup, before the HTTP server begins serving requests.
-///
-/// The migration calls <c>EventFlowEventStoresPostgreSql.MigrateDatabase</c> which
-/// idempotently applies all EventFlow SQL scripts (event log table, etc.).
-///
-/// Re-running against an already-migrated database is safe.
+/// Runs PostgreSQL schema migrations at startup: EventFlow event store, then the
+/// <c>admission</c> read-model table (one row per student application).
 /// </summary>
 public sealed class DatabaseMigratorService(
     IPostgreSqlDatabaseMigrator migrator,
@@ -23,14 +17,16 @@ public sealed class DatabaseMigratorService(
     public Task StartAsync(CancellationToken cancellationToken)
     {
         logger.LogInformation(
-            "[{Service}] Running PostgreSQL EventFlow schema migration...",
+            "[{Service}] Running PostgreSQL schema migrations...",
             nameof(DatabaseMigratorService));
 
         try
         {
-            // EventFlow 0.85.5 migration is synchronous.
-            // EventFlowEventStoresPostgreSql.MigrateDatabase executes the embedded SQL scripts.
             EventFlowEventStoresPostgreSql.MigrateDatabase(migrator);
+
+            // Applies embedded *.sql from this assembly (admission table DDL).
+            migrator.MigrateDatabaseUsingEmbeddedScripts(
+                typeof(DatabaseMigratorService).Assembly);
 
             logger.LogInformation(
                 "[{Service}] Database migration completed successfully.",
@@ -42,7 +38,6 @@ public sealed class DatabaseMigratorService(
                 "[{Service}] Database migration FAILED. Application cannot start safely.",
                 nameof(DatabaseMigratorService));
 
-            // Fail fast — do not serve requests on a broken database schema
             throw;
         }
 

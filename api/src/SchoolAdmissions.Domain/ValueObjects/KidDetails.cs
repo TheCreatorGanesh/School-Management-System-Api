@@ -12,7 +12,7 @@ public sealed record KidDetails
     public const int MaximumAgeYears = 18;
 
     public required string FullName { get; init; }
-    public required DateOnly DateOfBirth { get; init; }
+    public required DateTime DateOfBirth { get; init; }
     public required string Grade { get; init; }
 
     /// <summary>
@@ -23,7 +23,7 @@ public sealed record KidDetails
     {
         get
         {
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var today = DateTime.UtcNow;
             var age = today.Year - DateOfBirth.Year;
             // Subtract 1 if birthday hasn't occurred yet this calendar year
             if (DateOfBirth > today.AddYears(-age))
@@ -36,7 +36,7 @@ public sealed record KidDetails
     /// Factory method that constructs a <see cref="KidDetails"/> and validates
     /// the age invariant at the point of creation.
     /// </summary>
-    public static KidDetails Create(string fullName, DateOnly dateOfBirth, string grade)
+    public static KidDetails Create(string fullName, DateTime dateOfBirth, string grade)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fullName, nameof(fullName));
         ArgumentException.ThrowIfNullOrWhiteSpace(grade, nameof(grade));

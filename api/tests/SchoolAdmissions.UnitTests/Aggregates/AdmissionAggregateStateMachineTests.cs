@@ -16,7 +16,7 @@ public sealed class AdmissionAggregateStateMachineTests
     private static KidDetails ValidKid() =>
         KidDetails.Create(
             "Emma Johnson",
-            DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-8)),
+            DateTime.UtcNow.AddYears(-8),
             "Grade 3");
 
     private static GuardianContact PrimaryGuardian() =>
