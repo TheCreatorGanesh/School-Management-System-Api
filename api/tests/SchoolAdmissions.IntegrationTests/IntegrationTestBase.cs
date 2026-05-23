@@ -7,21 +7,16 @@ using SchoolAdmissions.IntegrationTests.Fixtures;
 namespace SchoolAdmissions.IntegrationTests;
 
 /// <summary>
-/// Base class for integration tests.
-/// Wires up the <see cref="AdmissionsApiFactory"/> and provides a pre-built
-/// <see cref="IAdmissionsApiClient"/> Refit client and common factory methods.
+/// Base class for integration tests against a running API instance.
 /// </summary>
-public abstract class IntegrationTestBase : IClassFixture<AdmissionsApiFactory>, IDisposable
+[Collection(RunningApiCollection.Name)]
+public abstract class IntegrationTestBase : IDisposable
 {
     protected readonly IAdmissionsApiClient Client;
-    private readonly AdmissionsApiFactory _factory;
 
-    protected IntegrationTestBase(AdmissionsApiFactory factory)
+    protected IntegrationTestBase(RunningApiFixture fixture)
     {
-        _factory = factory;
-
-        var httpClient = factory.CreateClient();
-        Client = RestService.For<IAdmissionsApiClient>(httpClient, new RefitSettings
+        Client = RestService.For<IAdmissionsApiClient>(fixture.HttpClient, new RefitSettings
         {
             ContentSerializer = new SystemTextJsonContentSerializer()
         });
@@ -72,7 +67,7 @@ public abstract class IntegrationTestBase : IClassFixture<AdmissionsApiFactory>,
 
         await Client.AddGuardianAsync(id, PrimaryGuardianRequest());
         await Client.SubmitAdmissionAsync(id);
-        await Task.Delay(50); // allow in-memory read model projection to settle
+        await WaitForReadModelStatusAsync(id, "Submitted");
 
         return id;
     }
@@ -85,9 +80,33 @@ public abstract class IntegrationTestBase : IClassFixture<AdmissionsApiFactory>,
     {
         var id = await CreateSubmittedApplicationAsync();
         await Client.StartReviewAsync(id, ReviewRequest());
-        await Task.Delay(50);
+        await WaitForReadModelStatusAsync(id, "UnderReview");
         return id;
     }
 
-    public void Dispose() { /* factory lifecycle managed by IClassFixture */ }
+    protected async Task WaitForReadModelStatusAsync(
+        string admissionId,
+        string expectedStatus,
+        TimeSpan? timeout = null)
+    {
+        timeout ??= TimeSpan.FromSeconds(10);
+        var deadline = DateTime.UtcNow + timeout.Value;
+
+        while (DateTime.UtcNow < deadline)
+        {
+            var response = await Client.GetAdmissionAsync(admissionId);
+            if (response.StatusCode == System.Net.HttpStatusCode.OK
+                && response.Content?.Status == expectedStatus)
+                return;
+
+            await Task.Delay(100);
+        }
+
+        var last = await Client.GetAdmissionAsync(admissionId);
+        throw new TimeoutException(
+            $"Read model for '{admissionId}' did not reach status '{expectedStatus}' within {timeout}. " +
+            $"Last status: '{last.Content?.Status ?? "(none)"}'.");
+    }
+
+    public void Dispose() { }
 }

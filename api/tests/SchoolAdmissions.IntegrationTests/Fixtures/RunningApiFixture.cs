@@ -1,0 +1,71 @@
+using System.Net.Http.Json;
+using SchoolAdmissions.API.DTOs;
+
+namespace SchoolAdmissions.IntegrationTests.Fixtures;
+
+/// <summary>
+/// Connects to a <b>running</b> School Admissions API instance (local, Docker, etc.).
+/// Integration tests fail at fixture initialization if the API is not reachable and healthy.
+/// </summary>
+public sealed class RunningApiFixture : IAsyncLifetime, IDisposable
+{
+    public HttpClient HttpClient { get; private set; } = null!;
+
+    /// <summary>
+    /// Resolved when the fixture is created (not from the API container's environment).
+    /// </summary>
+    public string BaseAddress { get; } = IntegrationTestConfiguration.ResolveBaseUrl();
+
+    public async Task InitializeAsync()
+    {
+        HttpClient = new HttpClient
+        {
+            BaseAddress = new Uri(BaseAddress + "/"),
+            Timeout = TimeSpan.FromSeconds(30)
+        };
+
+        Exception? lastError = null;
+
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            try
+            {
+                using var response = await HttpClient.GetAsync("/health");
+                if (!response.IsSuccessStatusCode)
+                {
+                    lastError = new HttpRequestException(
+                        $"GET /health returned {(int)response.StatusCode} {response.StatusCode}.");
+                    continue;
+                }
+
+                var health = await response.Content.ReadFromJsonAsync<HealthCheckResponse>();
+                if (health?.Status == "Healthy")
+                    return;
+
+                lastError = new InvalidOperationException(
+                    health is null
+                        ? "Health endpoint returned an empty body."
+                        : $"API reported status '{health.Status}'{(health.Reason is null ? "" : $": {health.Reason}")}.");
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                lastError = ex;
+            }
+
+            if (attempt < 2)
+                await Task.Delay(TimeSpan.FromSeconds(1));
+        }
+
+        throw new InvalidOperationException(
+            $"Integration tests require a running School Admissions API at {BaseAddress}. " +
+            $"Start the API and PostgreSQL, then run tests again. " +
+            $"Set {IntegrationTestConfiguration.ApiUrlEnvironmentVariableName} in your shell or IDE, " +
+            $"add it to docker/.env (for host runs), or set IntegrationTests:BaseUrl in appsettings.json. " +
+            $"Last error: {lastError?.Message}",
+            lastError);
+    }
+
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    public void Dispose() => HttpClient.Dispose();
+}

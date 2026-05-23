@@ -6,8 +6,8 @@ namespace SchoolAdmissions.IntegrationTests.Tests;
 /// <summary>
 /// Integration tests for <c>POST /api/admissions/{id}/guardian</c>.
 /// </summary>
-public sealed class GuardianTests(AdmissionsApiFactory factory)
-    : IntegrationTestBase(factory)
+public sealed class GuardianTests(RunningApiFixture fixture)
+    : IntegrationTestBase(fixture)
 {
     // ── Happy-path ────────────────────────────────────────────────────────────
 

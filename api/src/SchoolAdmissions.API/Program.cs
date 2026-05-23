@@ -36,20 +36,15 @@ builder.Services.AddOpenApi(options =>
 });
 
 // ── EventFlow + PostgreSQL ────────────────────────────────────────────────────
-// Skipped in the "Testing" environment — the WebApplicationFactory in integration
-// tests overrides these registrations via ConfigureTestServices with FilesEventStore.
-if (!builder.Environment.IsEnvironment("Testing"))
-{
-    // This single call wires up:
-    //   • EventFlow resolver (internal IoC)
-    //   • PostgreSQL event store (the ONLY infrastructure dependency)
-    //   • All aggregates, events, commands, handlers, read models
-    //   • Bridges ICommandBus + IQueryProcessor into ASP.NET Core DI
-    builder.Services.AddSchoolAdmissionsEventFlow(builder.Configuration);
+// This single call wires up:
+//   • EventFlow resolver (internal IoC)
+//   • PostgreSQL event store (the ONLY infrastructure dependency)
+//   • All aggregates, events, commands, handlers, read models
+//   • Bridges ICommandBus + IQueryProcessor into ASP.NET Core DI
+builder.Services.AddSchoolAdmissionsEventFlow(builder.Configuration);
 
-    // ── Run PostgreSQL schema migration before server starts serving requests ─────
-    builder.Services.AddHostedService<DatabaseMigratorService>();
-}
+// ── Run PostgreSQL schema migration before server starts serving requests ─────
+builder.Services.AddHostedService<DatabaseMigratorService>();
 
 var app = builder.Build();
 
@@ -135,38 +130,31 @@ app.MapGet("/health", (ILogger<Program> logger) =>
         }
 
         // Verify database connectivity and migrations
-        if (!app.Environment.IsEnvironment("Testing"))
+        try
         {
-            try
-            {
-                var migrator = app.Services.GetRequiredService<IPostgreSqlDatabaseMigrator>();
-                
-                // Use EventFlow's static migration method to verify database connectivity
-                // This will throw an exception if the database is unreachable
-                EventFlowEventStoresPostgreSql.MigrateDatabase(migrator);
-                
-                dependencies["database"] = "Connected & Migrated";
-                logger.LogInformation("[HealthCheck] Database connectivity verified");
-            }
-            catch (Exception dbEx)
-            {
-                logger.LogError(dbEx, "[HealthCheck] Database connectivity check failed");
-                
-                return Results.Json(new
-                {
-                    status = "Unhealthy",
-                    service = "SchoolAdmissions.API",
-                    version = "1.0.0",
-                    framework = "EventFlow 0.85.5 + PostgreSQL",
-                    timestamp = DateTimeOffset.UtcNow,
-                    dependencies,
-                    reason = "Critical dependency unavailable"
-                }, statusCode: StatusCodes.Status503ServiceUnavailable);
-            }
+            var migrator = app.Services.GetRequiredService<IPostgreSqlDatabaseMigrator>();
+
+            // Use EventFlow's static migration method to verify database connectivity
+            // This will throw an exception if the database is unreachable
+            EventFlowEventStoresPostgreSql.MigrateDatabase(migrator);
+
+            dependencies["database"] = "Connected & Migrated";
+            logger.LogInformation("[HealthCheck] Database connectivity verified");
         }
-        else
+        catch (Exception dbEx)
         {
-            dependencies["database"] = "Skipped (Testing environment)";
+            logger.LogError(dbEx, "[HealthCheck] Database connectivity check failed");
+
+            return Results.Json(new
+            {
+                status = "Unhealthy",
+                service = "SchoolAdmissions.API",
+                version = "1.0.0",
+                framework = "EventFlow 0.85.5 + PostgreSQL",
+                timestamp = DateTimeOffset.UtcNow,
+                dependencies,
+                reason = "Critical dependency unavailable"
+            }, statusCode: StatusCodes.Status503ServiceUnavailable);
         }
 
         return Results.Json(new
@@ -195,6 +183,3 @@ app.MapGet("/health", (ILogger<Program> logger) =>
 }).WithName("HealthCheck").WithTags("Infrastructure");
 
 app.Run();
-
-// Expose Program for use with WebApplicationFactory<Program> in integration tests
-public partial class Program { }
