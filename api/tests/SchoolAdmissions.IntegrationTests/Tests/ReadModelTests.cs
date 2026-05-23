@@ -11,6 +11,44 @@ namespace SchoolAdmissions.IntegrationTests.Tests;
 public sealed class ReadModelTests(RunningApiFixture fixture)
     : IntegrationTestBase(fixture)
 {
+    // ── List all ──────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task GetAllAdmissions_ReturnsStartedApplications()
+    {
+        var first = (await Client.StartAdmissionAsync(ValidStartRequest())).Content!.AdmissionId;
+        var second = (await Client.StartAdmissionAsync(ValidStartRequest())).Content!.AdmissionId;
+
+        var response = await Client.GetAllAdmissionsAsync(pageNumber: 1, pageCount: 50);
+
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
+        var page = response.Content!;
+        page.TotalRecords.Should().BeGreaterThanOrEqualTo(2);
+        page.PageNumber.Should().Be(1);
+        page.PageCount.Should().Be(50);
+        page.Items.Should().Contain(a => a.AdmissionId == first);
+        page.Items.Should().Contain(a => a.AdmissionId == second);
+    }
+
+    [Fact]
+    public async Task GetAllAdmissions_ReturnsOkWithPaginationMetadata()
+    {
+        var response = await Client.GetAllAdmissionsAsync();
+
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
+        response.Content.Should().NotBeNull();
+        response.Content!.TotalRecords.Should().BeGreaterThanOrEqualTo(0);
+        response.Content.Items.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task GetAllAdmissions_WithInvalidPageNumber_Returns400()
+    {
+        var response = await Client.GetAllAdmissionsAsync(pageNumber: 0);
+
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
+    }
+
     // ── Basic read ────────────────────────────────────────────────────────────
 
     [Fact]

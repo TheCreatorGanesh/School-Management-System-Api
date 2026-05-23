@@ -2,7 +2,7 @@ using FluentAssertions;
 using SchoolAdmissions.Core.Exceptions;
 using SchoolAdmissions.Core.ValueObjects;
 
-namespace SchoolAdmissions.UnitTests.Domain;
+namespace SchoolAdmissions.UnitTests.Core;
 
 /// <summary>
 /// Tests for the <see cref="KidDetails"/> value object factory method.

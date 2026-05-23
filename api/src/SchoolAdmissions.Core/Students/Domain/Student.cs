@@ -1,4 +1,4 @@
-namespace SchoolAdmissions.Core.Students.Domain;
+namespace SchoolAdmissions.Core.Students.Core;
 
 public class Student 
 {
