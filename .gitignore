@@ -63,3 +63,4 @@ nunit-*.xml
 .LSOverride
 *.swp
 .vscode/
+*.sln.DotSettings.user

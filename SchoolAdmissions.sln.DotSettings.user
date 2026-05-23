@@ -1,7 +1,0 @@
-﻿<wpf:ResourceDictionary xml:space="preserve" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:ss="urn:shemas-jetbrains-com:settings-storage-xaml" xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=256c9075_002D1b2b_002D43ca_002Db756_002D90f678d6f00f/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="HealthCheck_ReturnsOk" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
-  &lt;TestAncestor&gt;
-    &lt;TestId&gt;xUnit::CE477BC6-6503-0423-0E94-985F706ACF63::net10.0::SchoolAdmissions.IntegrationTests.Tests.StartAdmissionTests.HealthCheck_ReturnsOk&lt;/TestId&gt;
-    &lt;TestId&gt;xUnit::CE477BC6-6503-0423-0E94-985F706ACF63::net10.0::SchoolAdmissions.IntegrationTests.Tests.StartAdmissionTests.StartAdmission_EachCall_ReturnsUniqueAdmissionId&lt;/TestId&gt;
-  &lt;/TestAncestor&gt;
-&lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>
