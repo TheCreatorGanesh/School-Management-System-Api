@@ -1,7 +1,12 @@
 services:
   # PostgreSQL Database
   postgres:
-    image: postgres:16-alpine
+    image: schooladmissions-postgres:dev
+    build:
+      context: .
+      # The remote image to download
+      dockerfile_inline: |
+        FROM postgres:16-alpine     
     container_name: postgress-schooladmissions
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -23,10 +28,10 @@ services:
   # School Admissions API
   api:
     build:
-      context: ..
+      context: ../api
       dockerfile: src/SchoolAdmissions.API/Dockerfile
     container_name: api-schooladmissions
-    image: schooladmissions-api:latest
+    image: schooladmissions-api:dev
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
       ConnectionStrings__PostgreSQL: ${ConnectionStrings__PostgreSQL}
