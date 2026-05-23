@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\SchoolAdmissions.Domain\SchoolAdmissions.Domain.csproj" />
+    <ProjectReference Include="..\SchoolAdmissions.Core\SchoolAdmissions.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

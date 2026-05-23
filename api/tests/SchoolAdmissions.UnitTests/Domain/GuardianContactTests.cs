@@ -1,5 +1,5 @@
 using FluentAssertions;
-using SchoolAdmissions.Domain.ValueObjects;
+using SchoolAdmissions.Core.ValueObjects;
 
 namespace SchoolAdmissions.UnitTests.Domain;
 

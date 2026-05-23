@@ -1,6 +1,6 @@
-using SchoolAdmissions.Domain.Exceptions;
+using SchoolAdmissions.Core.Exceptions;
 
-namespace SchoolAdmissions.Domain.ValueObjects;
+namespace SchoolAdmissions.Core.ValueObjects;
 
 /// <summary>
 /// Value object encapsulating child applicant details.

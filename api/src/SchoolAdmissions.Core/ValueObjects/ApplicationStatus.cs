@@ -1,4 +1,4 @@
-namespace SchoolAdmissions.Domain.ValueObjects;
+namespace SchoolAdmissions.Core.ValueObjects;
 
 /// <summary>
 /// Represents the sequential lifecycle state of an admission application.

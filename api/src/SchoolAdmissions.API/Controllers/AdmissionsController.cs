@@ -2,8 +2,8 @@ using EventFlow;
 using EventFlow.Queries;
 using Microsoft.AspNetCore.Mvc;
 using SchoolAdmissions.API.DTOs;
-using SchoolAdmissions.Domain.Exceptions;
-using SchoolAdmissions.Domain.Identities;
+using SchoolAdmissions.Core.Exceptions;
+using SchoolAdmissions.Core.Identities;
 
 namespace SchoolAdmissions.API.Controllers;
 
@@ -17,7 +17,7 @@ namespace SchoolAdmissions.API.Controllers;
 ///   • Return clean, versioned response DTOs.
 ///
 /// This controller contains ZERO business logic. All invariant enforcement
-/// happens inside the <see cref="Domain.Aggregates.AdmissionAggregate"/>.
+/// happens inside the <see cref="Core.Aggregates.AdmissionAggregate"/>.
 /// </summary>
 [ApiController]
 [Route("api/admissions")]

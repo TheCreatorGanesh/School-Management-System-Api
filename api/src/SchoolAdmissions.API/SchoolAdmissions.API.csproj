@@ -30,7 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SchoolAdmissions.Domain\SchoolAdmissions.Domain.csproj" />
+    <ProjectReference Include="..\SchoolAdmissions.Core\SchoolAdmissions.Core.csproj" />
     <ProjectReference Include="..\SchoolAdmissions.Application\SchoolAdmissions.Application.csproj" />
     <ProjectReference
       Include="..\SchoolAdmissions.Infrastructure\SchoolAdmissions.Infrastructure.csproj" />

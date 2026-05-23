@@ -11,8 +11,8 @@ using Microsoft.Extensions.DependencyInjection;
 using SchoolAdmissions.Application.Commands;
 using SchoolAdmissions.Application.Handlers;
 using SchoolAdmissions.Application.ReadModels;
-using SchoolAdmissions.Domain.Aggregates;
-using SchoolAdmissions.Domain.Events;
+using SchoolAdmissions.Core.Aggregates;
+using SchoolAdmissions.Core.Events;
 
 namespace SchoolAdmissions.Infrastructure.DI;
 

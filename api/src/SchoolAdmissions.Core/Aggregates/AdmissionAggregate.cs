@@ -1,11 +1,11 @@
 using EventFlow.Aggregates;
 using EventFlow.Extensions;
-using SchoolAdmissions.Domain.Events;
-using SchoolAdmissions.Domain.Exceptions;
-using SchoolAdmissions.Domain.Identities;
-using SchoolAdmissions.Domain.ValueObjects;
+using SchoolAdmissions.Core.Events;
+using SchoolAdmissions.Core.Exceptions;
+using SchoolAdmissions.Core.Identities;
+using SchoolAdmissions.Core.ValueObjects;
 
-namespace SchoolAdmissions.Domain.Aggregates;
+namespace SchoolAdmissions.Core.Aggregates;
 
 /// <summary>
 /// The <c>AdmissionAggregate</c> is the core domain object governing the entire

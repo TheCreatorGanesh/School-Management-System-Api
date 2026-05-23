@@ -1,7 +1,7 @@
 using EventFlow.Commands;
 using SchoolAdmissions.Application.Commands;
-using SchoolAdmissions.Domain.Aggregates;
-using SchoolAdmissions.Domain.Identities;
+using SchoolAdmissions.Core.Aggregates;
+using SchoolAdmissions.Core.Identities;
 
 namespace SchoolAdmissions.Application.Handlers;
 
