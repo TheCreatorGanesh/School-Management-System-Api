@@ -1,4 +1,4 @@
-namespace SchoolAdmissions.Domain.Exceptions;
+namespace SchoolAdmissions.Core.Exceptions;
 
 /// <summary>
 /// Base class for all domain-level invariant violations in the School Admissions bounded context.

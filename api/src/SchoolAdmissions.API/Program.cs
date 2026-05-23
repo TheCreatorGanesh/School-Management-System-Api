@@ -1,5 +1,5 @@
 using Scalar.AspNetCore;
-using SchoolAdmissions.Domain.Exceptions;
+using SchoolAdmissions.Core.Exceptions;
 using SchoolAdmissions.Infrastructure.DI;
 using SchoolAdmissions.Infrastructure.Migrations;
 using EventFlow.PostgreSql;

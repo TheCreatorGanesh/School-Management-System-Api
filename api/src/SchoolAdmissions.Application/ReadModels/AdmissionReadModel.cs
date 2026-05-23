@@ -4,10 +4,10 @@ using EventFlow.Aggregates;
 using EventFlow.PostgreSql.ReadStores;
 using EventFlow.PostgreSql.ReadStores.Attributes;
 using EventFlow.ReadStores;
-using SchoolAdmissions.Domain.Aggregates;
-using SchoolAdmissions.Domain.Events;
-using SchoolAdmissions.Domain.Identities;
-using SchoolAdmissions.Domain.ValueObjects;
+using SchoolAdmissions.Core.Aggregates;
+using SchoolAdmissions.Core.Events;
+using SchoolAdmissions.Core.Identities;
+using SchoolAdmissions.Core.ValueObjects;
 
 namespace SchoolAdmissions.Application.ReadModels;
 

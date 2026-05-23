@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\SchoolAdmissions.Domain\SchoolAdmissions.Domain.csproj" />
+    <ProjectReference Include="..\..\src\SchoolAdmissions.Core\SchoolAdmissions.Core.csproj" />
     <ProjectReference Include="..\..\src\SchoolAdmissions.Application\SchoolAdmissions.Application.csproj" />
   </ItemGroup>
 

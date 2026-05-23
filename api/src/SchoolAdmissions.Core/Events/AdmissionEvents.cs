@@ -1,9 +1,9 @@
 using EventFlow.Aggregates;
-using SchoolAdmissions.Domain.Aggregates;
-using SchoolAdmissions.Domain.Identities;
-using SchoolAdmissions.Domain.ValueObjects;
+using SchoolAdmissions.Core.Aggregates;
+using SchoolAdmissions.Core.Identities;
+using SchoolAdmissions.Core.ValueObjects;
 
-namespace SchoolAdmissions.Domain.Events;
+namespace SchoolAdmissions.Core.Events;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // All domain events are immutable C# records implementing IAggregateEvent<,>.

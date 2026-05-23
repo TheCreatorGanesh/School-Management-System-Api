@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using SchoolAdmissions.API.DTOs;
 using SchoolAdmissions.Application.Commands;
-using SchoolAdmissions.Domain.Exceptions;
-using SchoolAdmissions.Domain.Identities;
-using SchoolAdmissions.Domain.ValueObjects;
+using SchoolAdmissions.Core.Exceptions;
+using SchoolAdmissions.Core.Identities;
+using SchoolAdmissions.Core.ValueObjects;
 
 namespace SchoolAdmissions.API.Controllers;
 

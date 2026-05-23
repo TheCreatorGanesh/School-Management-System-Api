@@ -10,8 +10,8 @@
   <Folder Name="/src/">
     <Project Path="src/SchoolAdmissions.API/SchoolAdmissions.API.csproj" />
     <Project Path="src/SchoolAdmissions.Application/SchoolAdmissions.Application.csproj" />
-    <Project Path="src/SchoolAdmissions.Domain/SchoolAdmissions.Domain.csproj" />
     <Project Path="src/SchoolAdmissions.Infrastructure/SchoolAdmissions.Infrastructure.csproj" />
+    <Project Path="src\SchoolAdmissions.Core\SchoolAdmissions.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SchoolAdmissions.IntegrationTests/SchoolAdmissions.IntegrationTests.csproj" />

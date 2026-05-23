@@ -1,6 +1,6 @@
 using EventFlow.Core;
 
-namespace SchoolAdmissions.Domain.Identities;
+namespace SchoolAdmissions.Core.Identities;
 
 /// <summary>
 /// Strongly-typed aggregate identity for an AdmissionApplication.

@@ -1,4 +1,4 @@
-namespace SchoolAdmissions.Domain.ValueObjects;
+namespace SchoolAdmissions.Core.ValueObjects;
 
 /// <summary>
 /// Value object representing a guardian contact attached to an application.
