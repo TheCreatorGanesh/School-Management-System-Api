@@ -35,6 +35,9 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
+// Add Swagger generator
+builder.Services.AddSwaggerGen();
+
 // ── EventFlow + PostgreSQL ────────────────────────────────────────────────────
 // This single call wires up:
 //   • EventFlow resolver (internal IoC)
@@ -56,6 +59,15 @@ if (app.Environment.IsDevelopment())
     {
         options.Title = "🎓 School Admissions API";
         options.Theme = ScalarTheme.DeepSpace;
+    });
+
+    // Enable Swagger UI
+    // By default, this is available at /swagger
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        // Point Swagger to the .NET 9+ OpenAPI JSON endpoint
+        options.SwaggerEndpoint("/openapi/v1.json",  "🎓 School Admissions API");
     });
 }
 
