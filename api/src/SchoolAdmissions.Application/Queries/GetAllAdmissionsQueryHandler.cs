@@ -38,9 +38,9 @@ public sealed class GetAllAdmissionsQueryHandler
             parameters);
 
         return new PagedAdmissionsResult(
-            rows.ToList(),
             totalRecords,
             query.PageNumber,
-            query.PageCount);
+            query.PageCount,
+            rows.ToList());
     }
 }
