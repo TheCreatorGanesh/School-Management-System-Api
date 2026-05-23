@@ -1,5 +1,6 @@
 using Refit;
 using SchoolAdmissions.API.DTOs;
+using SchoolAdmissions.Application.Queries;
 using SchoolAdmissions.Application.ReadModels;
 
 namespace SchoolAdmissions.IntegrationTests.Clients;
@@ -57,6 +58,13 @@ public interface IAdmissionsApiClient
     Task<ApiResponse<DecisionResponse>> RejectAdmissionAsync(
         string id,
         [Body] RejectAdmissionRequest request,
+        CancellationToken ct = default);
+
+    /// <summary>GET /api/admissions — Paginated admission read-model snapshots.</summary>
+    [Get("/api/admissions")]
+    Task<ApiResponse<PagedAdmissionsResult>> GetAllAdmissionsAsync(
+        [Query] int pageNumber = 1,
+        [Query] int pageCount = 20,
         CancellationToken ct = default);
 
     /// <summary>GET /api/admissions/{id} — Fetch the read-model snapshot.</summary>

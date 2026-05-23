@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SchoolAdmissions.Application.Commands;
 using SchoolAdmissions.Application.Handlers;
+using SchoolAdmissions.Application.Queries;
 using SchoolAdmissions.Application.ReadModels;
 using SchoolAdmissions.Core.Aggregates;
 using SchoolAdmissions.Core.Events;
@@ -55,6 +56,9 @@ public static class EventFlowRegistrationExtensions
 
             // ④ Command handlers
             .AddCommandHandlers(typeof(StartAdmissionCommandHandler).Assembly)
+
+            // ④b Query handlers
+            .AddQueryHandlers(typeof(GetAllAdmissionsQueryHandler).Assembly)
 
             // ⑤ PostgreSQL read model — one row per admission in the admission table
             .UsePostgreSqlReadModel<AdmissionReadModel>()

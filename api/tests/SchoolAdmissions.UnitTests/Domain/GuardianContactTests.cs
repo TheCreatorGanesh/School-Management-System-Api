@@ -1,7 +1,7 @@
 using FluentAssertions;
 using SchoolAdmissions.Core.ValueObjects;
 
-namespace SchoolAdmissions.UnitTests.Domain;
+namespace SchoolAdmissions.UnitTests.Core;
 
 /// <summary>
 /// Tests for the <see cref="GuardianContact"/> value object factory method.

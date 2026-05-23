@@ -21,6 +21,8 @@
       DependentUpon="AdmissionsController.cs" />
     <Compile Update="Controllers/AdmissionsController.StartReview.cs"
       DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.GetAllAdmissions.cs"
+      DependentUpon="AdmissionsController.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,4 +1,4 @@
-namespace SchoolAdmissions.Core.Students.Domain;
+namespace SchoolAdmissions.Core.Students.Core;
 
 public sealed class StudentId(Guid id,string firstName,string pii): IEquatable<StudentId>
 {
