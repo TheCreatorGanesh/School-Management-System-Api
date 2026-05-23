@@ -1,0 +1,54 @@
+using Microsoft.AspNetCore.Mvc;
+using SchoolAdmissions.API.DTOs;
+using SchoolAdmissions.Application.Commands;
+using SchoolAdmissions.Domain.Exceptions;
+using SchoolAdmissions.Domain.Identities;
+using SchoolAdmissions.Domain.ValueObjects;
+
+namespace SchoolAdmissions.API.Controllers;
+
+public sealed partial class AdmissionsController
+{
+    
+    // ── POST /api/admissions/start ────────────────────────────────────────────
+
+    /// <summary>Starts a new admission application for a child.</summary>
+    [HttpPost("start")]
+    [ProducesResponseType(typeof(StartAdmissionResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> StartAdmission(
+        [FromBody] StartAdmissionRequest request,
+        CancellationToken cancellationToken)
+    {
+        var admissionId = AdmissionId.New;
+
+        try
+        {
+            var kidDetails = KidDetails.Create(
+                request.KidFullName,
+                request.DateOfBirth,
+                request.Grade);
+
+            var command = new StartAdmissionCommand(admissionId, kidDetails, request.AcademicYear);
+            await commandBus.PublishAsync(command, cancellationToken);
+
+            logger.LogInformation(
+                "Admission application started: {AdmissionId} for kid: {KidFullName}",
+                admissionId.Value, request.KidFullName);
+
+            return CreatedAtAction(
+                nameof(GetAdmission),
+                new { id = admissionId.Value },
+                new StartAdmissionResponse(
+                    admissionId.Value,
+                    request.KidFullName,
+                    ApplicationStatus.Draft.ToString(),
+                    DateTimeOffset.UtcNow));
+        }
+        catch (DomainException ex)
+        {
+            return BadRequest(DomainError(ex));
+        }
+    }
+
+}
