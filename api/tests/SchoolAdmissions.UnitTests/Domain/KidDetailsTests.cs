@@ -19,7 +19,7 @@ public sealed class KidDetailsTests
     public void Create_WithValidAge_ReturnsKidDetails(int age)
     {
         // Arrange
-        var dob = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-age));
+        var dob = DateTime.UtcNow.AddYears(-age);
 
         // Act
         var act = () => KidDetails.Create("Emma Johnson", dob, "Grade 3");
@@ -40,7 +40,7 @@ public sealed class KidDetailsTests
     [InlineData(2)]
     public void Create_WithAgeTooYoung_ThrowsInvalidAgeException(int age)
     {
-        var dob = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-age));
+        var dob = DateTime.UtcNow.AddYears(-age);
 
         var act = () => KidDetails.Create("Tiny Tim", dob, "PreK");
 
@@ -56,7 +56,7 @@ public sealed class KidDetailsTests
     [InlineData(30)]
     public void Create_WithAgeTooOld_ThrowsInvalidAgeException(int age)
     {
-        var dob = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-age));
+        var dob = DateTime.UtcNow.AddYears(-age);
 
         var act = () => KidDetails.Create("Senior Student", dob, "Grade 12");
 
@@ -71,7 +71,7 @@ public sealed class KidDetailsTests
     [InlineData("   ")]
     public void Create_WithBlankName_ThrowsArgumentException(string name)
     {
-        var validDob = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-8));
+        var validDob = DateTime.UtcNow.AddYears(-8);
 
         var act = () => KidDetails.Create(name, validDob, "Grade 2");
 
@@ -81,7 +81,7 @@ public sealed class KidDetailsTests
     [Fact]
     public void Create_WithBlankGrade_ThrowsArgumentException()
     {
-        var validDob = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-8));
+        var validDob = DateTime.UtcNow.AddYears(-8);
 
         var act = () => KidDetails.Create("Valid Name", validDob, "  ");
 
@@ -93,7 +93,7 @@ public sealed class KidDetailsTests
     [Fact]
     public void Create_WithLeadingTrailingSpaces_TrimsNameAndGrade()
     {
-        var dob = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-7));
+        var dob = DateTime.UtcNow.AddYears(-7);
 
         var kid = KidDetails.Create("  Alice  ", dob, "  Grade 1  ");
 
@@ -107,10 +107,10 @@ public sealed class KidDetailsTests
     public void CurrentAge_BirthdayNotYetThisYear_ReturnsCorrectAge()
     {
         // Force birthday to be always in the future within the year
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = DateTime.UtcNow;
         var birthdayThisYear = today.AddDays(30);
         // Use 7 years ago same month/day, but with future offset — so birthday hasn't happened yet
-        var dob = new DateOnly(today.Year - 7, birthdayThisYear.Month, birthdayThisYear.Day);
+        var dob = new DateTime(today.Year - 7, birthdayThisYear.Month, birthdayThisYear.Day);
 
         var kid = new KidDetails
         {

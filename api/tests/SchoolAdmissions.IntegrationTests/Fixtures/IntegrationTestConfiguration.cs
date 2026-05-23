@@ -21,12 +21,6 @@ internal static class IntegrationTestConfiguration
             .AddEnvironmentVariables()
             .Build();
 
-        var a = GetEnvironmentVariable(ApiUrlEnvironmentVariableName);
-        var b = configuration[ApiUrlEnvironmentVariableName];
-        var c = configuration["IntegrationTests:SCHOOL_ADMISSIONS_API_URL"];
-        var d = TryResolveFromDockerEnvFile();
-        var e = DefaultBaseUrl;
-
         return GetEnvironmentVariable(ApiUrlEnvironmentVariableName)
             ?? configuration[ApiUrlEnvironmentVariableName]
             ?? configuration["IntegrationTests:BaseUrl"]

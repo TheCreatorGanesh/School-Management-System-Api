@@ -1,4 +1,8 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json;
 using EventFlow.Aggregates;
+using EventFlow.PostgreSql.ReadStores;
+using EventFlow.PostgreSql.ReadStores.Attributes;
 using EventFlow.ReadStores;
 using SchoolAdmissions.Domain.Aggregates;
 using SchoolAdmissions.Domain.Events;
@@ -9,15 +13,12 @@ namespace SchoolAdmissions.Application.ReadModels;
 
 /// <summary>
 /// A flattened, read-optimized projection of an admission application.
-/// EventFlow populates this model by routing each domain event through the
-/// corresponding <c>Apply</c> overload after each successful command execution.
-///
-/// This model lives in an in-memory dictionary by default.
-/// Swap <c>UseInMemoryReadStoreFor</c> → <c>UsePostgreSqlReadModel</c> in
-/// <c>EventFlowRegistrationExtensions</c> for persistent production reads.
+/// Persisted in PostgreSQL <c>admission</c> — one row per application.
 /// </summary>
+[Table("admission")]
 public sealed class AdmissionReadModel
-    : IReadModel,
+    : PostgreSqlReadModel,
+      IReadModel,
       IAmReadModelFor<AdmissionAggregate, AdmissionId, AdmissionApplicationStarted>,
       IAmReadModelFor<AdmissionAggregate, AdmissionId, GuardianDetailsAdded>,
       IAmReadModelFor<AdmissionAggregate, AdmissionId, AdmissionApplicationSubmitted>,
@@ -25,12 +26,19 @@ public sealed class AdmissionReadModel
       IAmReadModelFor<AdmissionAggregate, AdmissionId, AdmissionApplicationApproved>,
       IAmReadModelFor<AdmissionAggregate, AdmissionId, AdmissionApplicationRejected>
 {
+    private static readonly JsonSerializerOptions GuardianJsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
+
+    private List<GuardianSummary>? _guardians;
+
     // ─── Projection identity ──────────────────────────────────────────────────
     public string AdmissionId { get; set; } = string.Empty;
 
     // ─── Kid fields ───────────────────────────────────────────────────────────
     public string KidFullName { get; set; } = string.Empty;
-    public DateOnly KidDateOfBirth { get; set; }
+    public DateTime KidDateOfBirth { get; set; }
     public string Grade { get; set; } = string.Empty;
     public string AcademicYear { get; set; } = string.Empty;
 
@@ -46,26 +54,37 @@ public sealed class AdmissionReadModel
     public string? DecidingOfficerId { get; set; }
     public string? DecisionRemarks { get; set; }
 
-    // ─── Guardians ────────────────────────────────────────────────────────────
-    public List<GuardianSummary> Guardians { get; set; } = [];
+    // ─── Guardians (JSONB column in admission table) ───────────────────────────
+    public string GuardiansJson { get; set; } = "[]";
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // IAmReadModelFor Apply overloads — EventFlow calls these in order for each
-    // event in the aggregate's history during read-model rebuilding.
-    // ─────────────────────────────────────────────────────────────────────────
+    [PostgreSqlReadModelIgnoreColumn]
+    public List<GuardianSummary> Guardians
+    {
+        get => _guardians ??= DeserializeGuardians(GuardiansJson);
+        set
+        {
+            _guardians = value;
+            GuardiansJson = SerializeGuardians(value);
+        }
+    }
 
     public void Apply(
         IReadModelContext context,
         IDomainEvent<AdmissionAggregate, AdmissionId, AdmissionApplicationStarted> domainEvent)
     {
         var e = domainEvent.AggregateEvent;
-        AdmissionId = domainEvent.AggregateIdentity.Value;
+        var id = domainEvent.AggregateIdentity.Value;
+        
+        AggregateId = id;
+        AdmissionId = id;
         KidFullName = e.KidDetails.FullName;
         KidDateOfBirth = e.KidDetails.DateOfBirth;
         Grade = e.KidDetails.Grade;
         AcademicYear = e.AcademicYear;
         Status = ApplicationStatus.Draft.ToString();
         StartedAt = e.StartedAt;
+        Guardians = [];
+        StampTimes(isCreate: true);
     }
 
     public void Apply(
@@ -73,8 +92,12 @@ public sealed class AdmissionReadModel
         IDomainEvent<AdmissionAggregate, AdmissionId, GuardianDetailsAdded> domainEvent)
     {
         var g = domainEvent.AggregateEvent.Guardian;
-        Guardians.Add(new GuardianSummary(
-            g.FullName, g.Relationship, g.PhoneNumber, g.Email, g.IsPrimary));
+        var guardians = new List<GuardianSummary>(Guardians)
+        {
+            new(g.FullName, g.Relationship, g.PhoneNumber, g.Email, g.IsPrimary)
+        };
+        Guardians = guardians;
+        StampTimes(isCreate: false);
     }
 
     public void Apply(
@@ -83,6 +106,7 @@ public sealed class AdmissionReadModel
     {
         Status = ApplicationStatus.Submitted.ToString();
         SubmittedAt = domainEvent.AggregateEvent.SubmittedAt;
+        StampTimes(isCreate: false);
     }
 
     public void Apply(
@@ -92,6 +116,7 @@ public sealed class AdmissionReadModel
         Status = ApplicationStatus.UnderReview.ToString();
         ReviewingOfficerId = domainEvent.AggregateEvent.ReviewedByOfficerId;
         ReviewStartedAt = domainEvent.AggregateEvent.ReviewStartedAt;
+        StampTimes(isCreate: false);
     }
 
     public void Apply(
@@ -103,6 +128,7 @@ public sealed class AdmissionReadModel
         DecidingOfficerId = e.ApprovedByOfficerId;
         DecisionRemarks = e.Remarks;
         DecidedAt = e.ApprovedAt;
+        StampTimes(isCreate: false);
     }
 
     public void Apply(
@@ -114,7 +140,22 @@ public sealed class AdmissionReadModel
         DecidingOfficerId = e.RejectedByOfficerId;
         DecisionRemarks = e.RejectionReason;
         DecidedAt = e.RejectedAt;
+        StampTimes(isCreate: false);
     }
+
+    private void StampTimes(bool isCreate)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (isCreate && CreateTime == default)
+            CreateTime = now;
+        UpdatedTime = now;
+    }
+
+    private static string SerializeGuardians(IReadOnlyList<GuardianSummary> guardians) =>
+        JsonSerializer.Serialize(guardians, GuardianJsonOptions);
+
+    private static List<GuardianSummary> DeserializeGuardians(string json) =>
+        JsonSerializer.Deserialize<List<GuardianSummary>>(json, GuardianJsonOptions) ?? [];
 }
 
 /// <summary>Flattened guardian summary safe for read-model serialization.</summary>

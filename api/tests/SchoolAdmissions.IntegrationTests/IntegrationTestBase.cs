@@ -26,7 +26,7 @@ public abstract class IntegrationTestBase : IDisposable
 
     protected static StartAdmissionRequest ValidStartRequest(int kidAge = 8) => new(
         KidFullName: "Emma Johnson",
-        DateOfBirth: DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-kidAge)),
+        DateOfBirth: DateTime.UtcNow.AddYears(-kidAge),
         Grade: "Grade 3",
         AcademicYear: "2025-2026"
     );
