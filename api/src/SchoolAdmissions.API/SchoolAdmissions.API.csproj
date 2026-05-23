@@ -7,6 +7,23 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Update="Controllers/AdmissionsController.AddGuardian.cs"
+      DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.GetAdmission.cs"
+      DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.SubmitAdmission.cs"
+      DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.ApproveAdmission.cs"
+      DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.RejectAdmission.cs"
+      DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.StartAdmission.cs"
+      DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.StartReview.cs"
+      DependentUpon="AdmissionsController.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="EventFlow.AspNetCore" Version="0.85.5" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.2" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.4.1" />
@@ -15,7 +32,8 @@
   <ItemGroup>
     <ProjectReference Include="..\SchoolAdmissions.Domain\SchoolAdmissions.Domain.csproj" />
     <ProjectReference Include="..\SchoolAdmissions.Application\SchoolAdmissions.Application.csproj" />
-    <ProjectReference Include="..\SchoolAdmissions.Infrastructure\SchoolAdmissions.Infrastructure.csproj" />
+    <ProjectReference
+      Include="..\SchoolAdmissions.Infrastructure\SchoolAdmissions.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
