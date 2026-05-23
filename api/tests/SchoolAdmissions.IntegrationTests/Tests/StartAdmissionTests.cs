@@ -7,8 +7,8 @@ namespace SchoolAdmissions.IntegrationTests.Tests;
 /// Integration tests for <c>POST /api/admissions/start</c>.
 /// Verifies HTTP status codes, response body shape, and validation behaviour.
 /// </summary>
-public sealed class StartAdmissionTests(AdmissionsApiFactory factory)
-    : IntegrationTestBase(factory)
+public sealed class StartAdmissionTests(RunningApiFixture fixture)
+    : IntegrationTestBase(fixture)
 {
     // ── Health check ──────────────────────────────────────────────────────────
 
@@ -29,7 +29,7 @@ public sealed class StartAdmissionTests(AdmissionsApiFactory factory)
         health.Timestamp.Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromSeconds(5));
         health.Dependencies.Should().NotBeNull();
         health.Dependencies!.EventFlow.Should().Be("Initialized");
-        health.Dependencies.Database.Should().Be("Skipped (Testing environment)");
+        health.Dependencies.Database.Should().Be("Connected & Migrated");
         health.Reason.Should().BeNull();
     }
 

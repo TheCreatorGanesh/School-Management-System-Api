@@ -10,8 +10,8 @@ namespace SchoolAdmissions.IntegrationTests.Tests;
 ///   - POST /api/admissions/{id}/approve
 ///   - POST /api/admissions/{id}/reject
 /// </summary>
-public sealed class LifecycleTests(AdmissionsApiFactory factory)
-    : IntegrationTestBase(factory)
+public sealed class LifecycleTests(RunningApiFixture fixture)
+    : IntegrationTestBase(fixture)
 {
     // ── Submit ────────────────────────────────────────────────────────────────
 

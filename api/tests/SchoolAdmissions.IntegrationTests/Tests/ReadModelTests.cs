@@ -8,8 +8,8 @@ namespace SchoolAdmissions.IntegrationTests.Tests;
 /// Verifies that the read model is correctly populated and reflects
 /// the state of the aggregate after each command.
 /// </summary>
-public sealed class ReadModelTests(AdmissionsApiFactory factory)
-    : IntegrationTestBase(factory)
+public sealed class ReadModelTests(RunningApiFixture fixture)
+    : IntegrationTestBase(fixture)
 {
     // ── Basic read ────────────────────────────────────────────────────────────
 
