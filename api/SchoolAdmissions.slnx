@@ -4,12 +4,17 @@
     <File Path="docker\.env" />
     <File Path="docker\.env.example" />
     <File Path="docker\docker-compose.yml" />
+    <File Path="docker\docker-compose.local.yml" />
     <File Path="docker\README.md" />
   </Folder>
 
   <Folder Name="/docs/">
     <File Path="docs\index.html" />
     <File Path="docs\architecture.md" />
+  </Folder>
+  <Folder Name="/infra/">
+    <File Path="infra\database\Dockerfile" />
+    <File Path="infra\database\init.sql" />
   </Folder>
 
   <Folder Name="/src/">

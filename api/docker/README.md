@@ -28,7 +28,56 @@ This will:
 3. Start the API server (port 8080)
 4. Run database migrations automatically
 
-### Option 2: Manual Build and Run
+### Option 2: Local development with API on host and PostgreSQL in Docker
+
+```bash
+# Start only the database service in Docker
+docker compose -f api/docker/docker-compose.local.yml up -d
+```
+
+Then run the API locally from the project root:
+
+```bash
+cd api/src/SchoolAdmissions.API
+export ASPNETCORE_ENVIRONMENT=Development
+export ConnectionStrings__PostgreSQL="Host=localhost;Port=5432;Database=SchoolAdmissionDb;Username=postgres;Password=YourSecurePassword123!"
+
+dotnet run
+```
+
+If you use PowerShell on Windows, set the connection string with:
+
+```powershell
+$env:ConnectionStrings__PostgreSQL = "Host=localhost;Port=5432;Database=SchoolAdmissionDb;Username=postgres;Password=YourSecurePassword123!"
+```
+
+### Persisting environment values
+
+If you do not want to export the variables every time, use one of these methods:
+
+- Add them to your shell startup file (`~/.zshrc` or `~/.bashrc`):
+  ```bash
+  export ASPNETCORE_ENVIRONMENT=Development
+  export ConnectionStrings__PostgreSQL="Host=localhost;Port=5432;Database=SchoolAdmissionDb;Username=postgres;Password=YourSecurePassword123!"
+  ```
+  After restarting your terminal, `dotnet run` will inherit these values automatically.
+
+- Create a local `.env` file and source it once:
+  ```bash
+  cd api/docker
+  source .env
+  cd ../src/SchoolAdmissions.API
+  dotnet run
+  ```
+  The project root `.env` file is ignored by Git, so you can keep secret values locally.
+
+- Use a directory-specific loader such as `direnv` or a shell plugin that loads `.env` automatically when you `cd` into the folder.
+
+- For VS Code or debugger runs, you can also configure environment variables in a `launch.json` file.
+
+> Note: `dotnet run` does not automatically read a `.env` file unless your shell loads it first, so either source it or set the values in `~/.zshrc`.
+
+### Option 3: Manual Build and Run
 
 ```bash
 # Build the image
