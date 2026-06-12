@@ -19,7 +19,7 @@ This folder contains all Docker-related files for containerizing the School Admi
 
 ```bash
 # From the project root directory
-docker-compose -f docker/docker-compose.yml up -d
+docker-compose -f api/docker/docker-compose.yml up -d
 ```
 
 This will:
@@ -32,7 +32,7 @@ This will:
 
 ```bash
 # Build the image
-docker build -f docker/Dockerfile -t schooladmissions-api:latest .
+docker build -f api/docker/Dockerfile -t schooladmissions-api:latest .
 
 # Run with PostgreSQL
 docker run -d \
@@ -66,16 +66,16 @@ docker run -d \
 
 ```bash
 # View logs
-docker-compose -f docker/docker-compose.yml logs -f api
+docker-compose -f api/docker/docker-compose.yml logs -f api
 
 # Stop services
-docker-compose -f docker/docker-compose.yml down
+docker-compose -f api/docker/docker-compose.yml down
 
 # Stop and remove volumes (clears database)
-docker-compose -f docker/docker-compose.yml down -v
+docker-compose -f api/docker/docker-compose.yml down -v
 
 # Rebuild the image
-docker-compose -f docker/docker-compose.yml build --no-cache
+docker-compose -f api/docker/docker-compose.yml build --no-cache
 
 # Execute command in running container
 docker exec schooladmissions-api dotnet SchoolAdmissions.API.dll
@@ -99,12 +99,12 @@ The `docker-compose.yml` uses development environment settings. For production:
 
 - PostgreSQL data is stored in a Docker volume (`postgres_data`)
 - To preserve data across restarts, the volume is persistent
-- To reset the database, run: `docker-compose -f docker/docker-compose.yml down -v`
+- To reset the database, run: `docker-compose -f api/docker/docker-compose.yml down -v`
 
 ## Troubleshooting
 
 ### Container exits immediately
-```bash
+```
 docker logs schooladmissions-api
 ```
 
@@ -134,13 +134,13 @@ ports:
 
 ### Building for production
 ```bash
-docker build -f docker/Dockerfile \
+docker build -f api/docker/Dockerfile \
   --build-arg ASPNETCORE_ENVIRONMENT=Production \
   -t schooladmissions-api:1.0.0 .
 ```
 
 ### Using .env file
-Create a `.env` file in the docker folder:
+Create a `.env` file in the api/docker folder:
 ```
 POSTGRES_PASSWORD=your-secure-password
 API_PORT=8080
