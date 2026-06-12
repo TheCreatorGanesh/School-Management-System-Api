@@ -4,15 +4,21 @@
     <File Path="docker\.env" />
     <File Path="docker\.env.example" />
     <File Path="docker\docker-compose.yml" />
-    <File Path="docker\Dockerfile" />
     <File Path="docker\README.md" />
   </Folder>
+
+  <Folder Name="/docs/">
+    <File Path="docs\README.md" />
+    <File Path="docs\architecture.md" />
+  </Folder>
+
   <Folder Name="/src/">
     <Project Path="src/SchoolAdmissions.API/SchoolAdmissions.API.csproj" />
     <Project Path="src/SchoolAdmissions.Application/SchoolAdmissions.Application.csproj" />
     <Project Path="src/SchoolAdmissions.Infrastructure/SchoolAdmissions.Infrastructure.csproj" />
     <Project Path="src\SchoolAdmissions.Core\SchoolAdmissions.Core.csproj" />
   </Folder>
+
   <Folder Name="/tests/">
     <Project Path="tests/SchoolAdmissions.IntegrationTests/SchoolAdmissions.IntegrationTests.csproj" />
     <Project Path="tests/SchoolAdmissions.UnitTests/SchoolAdmissions.UnitTests.csproj" />
