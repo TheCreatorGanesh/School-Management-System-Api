@@ -3,8 +3,8 @@ services:
   postgres:
     image: schooladmissions-postgres:dev
     build:
-      context: ../infra/database
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: infra/database/Dockerfile
     container_name: postgress-schooladmissions
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
