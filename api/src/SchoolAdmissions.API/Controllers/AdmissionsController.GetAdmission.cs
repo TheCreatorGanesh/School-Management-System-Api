@@ -9,8 +9,14 @@ public sealed partial class AdmissionsController
     
     // ── GET /api/admissions/{id} ──────────────────────────────────────────────
 
-    /// <summary>Retrieves the current read-model snapshot for an admission application.</summary>
-    [HttpGet("{admissionId}", Name = nameof(GetAdmission))]
+    /// <summary>Retrieves the details of a specific admission application.</summary>
+    /// <param name="id">The admission ID to retrieve.</param>
+    /// <param name="cancellationToken">A cancellation token to stop the operation.</param>
+    /// <returns>
+    /// 200 OK with the <see cref="AdmissionReadModel"/> object if found;
+    /// 404 Not Found if the admission ID is invalid or does not exist.
+    /// </returns>
+    [HttpGet("{id}", Name = nameof(GetAdmission))]
     [ProducesResponseType(typeof(AdmissionReadModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetAdmission(

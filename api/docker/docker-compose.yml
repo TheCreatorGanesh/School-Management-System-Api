@@ -3,10 +3,8 @@ services:
   postgres:
     image: schooladmissions-postgres:dev
     build:
-      context: .
-      # The remote image to download
-      dockerfile_inline: |
-        FROM postgres:16-alpine     
+      context: ../infra/database
+      dockerfile: Dockerfile
     container_name: postgress-schooladmissions
     environment:
       POSTGRES_USER: ${POSTGRES_USER}

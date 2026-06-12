@@ -69,7 +69,7 @@ if (app.Environment.IsDevelopment())
         // This line changes the browser tab name
         options.DocumentTitle = "🎓 School Admissions API"; 
         // Point Swagger to the .NET 9+ OpenAPI JSON endpoint
-        options.SwaggerEndpoint("/openapi/v1.json",  "🎓 School Admissions API");
+        options.SwaggerEndpoint("/openapi/v1.json",  "v1");
     });
 }
 
