@@ -28,7 +28,7 @@ services:
   # School Admissions API
   api:
     build:
-      context: ../api
+      context: ..
       dockerfile: src/SchoolAdmissions.API/Dockerfile
     container_name: api-schooladmissions
     image: schooladmissions-api:dev
