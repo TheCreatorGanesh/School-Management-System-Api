@@ -8,7 +8,7 @@
   </Folder>
 
   <Folder Name="/docs/">
-    <File Path="docs\README.md" />
+    <File Path="docs\index.html" />
     <File Path="docs\architecture.md" />
   </Folder>
 
