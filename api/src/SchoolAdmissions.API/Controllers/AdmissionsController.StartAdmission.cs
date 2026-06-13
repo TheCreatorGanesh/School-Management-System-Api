@@ -40,11 +40,13 @@ public sealed partial class AdmissionsController
             return CreatedAtAction(
                 nameof(GetAdmission),
                 new { id = admissionId.Value },
-                new StartAdmissionResponse(
-                    admissionId.Value,
-                    request.KidFullName,
-                    ApplicationStatus.Draft.ToString(),
-                    DateTimeOffset.UtcNow));
+                new StartAdmissionResponse
+                {
+                    AdmissionId = admissionId.Value,
+                    KidFullName = request.KidFullName,
+                    Status = ApplicationStatus.Draft.ToString(),
+                    StartedAt = DateTimeOffset.UtcNow
+                });
         }
         catch (DomainException ex)
         {

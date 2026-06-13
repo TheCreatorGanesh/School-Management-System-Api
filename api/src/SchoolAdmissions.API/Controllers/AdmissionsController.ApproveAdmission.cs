@@ -30,10 +30,15 @@ public sealed partial class AdmissionsController
                 new ApproveAdmissionCommand(admissionId!, request.OfficerId, request.Remarks),
                 cancellationToken);
 
-            return Ok(new DecisionResponse(
-                id, ApplicationStatus.Approved.ToString(),
-                request.OfficerId, request.Remarks, DateTimeOffset.UtcNow,
-                "Application APPROVED. The student's admission is confirmed."));
+            return Ok(new DecisionResponse
+            {
+                AdmissionId = id,
+                Status = ApplicationStatus.Approved.ToString(),
+                OfficerId = request.OfficerId,
+                Remarks = request.Remarks,
+                DecidedAt = DateTimeOffset.UtcNow,
+                Message = "Application APPROVED. The student's admission is confirmed."
+            });
         }
         catch (DomainException ex)
         {

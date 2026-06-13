@@ -3,11 +3,6 @@ using System.ComponentModel.DataAnnotations;
 namespace SchoolAdmissions.Core.DTOs.Admission;
 
 /// <summary>Request to add a guardian to an admission.</summary>
-/// <param name="FullName">Full name of the guardian (2-100 characters). Example: "Jane Marie Johnson"</param>
-/// <param name="Relationship">Relationship to the student (max 50 characters). Example: "Mother"</param>
-/// <param name="PhoneNumber">Phone number in international format. Example: "+1-555-123-4567"</param>
-/// <param name="Email">Email address of the guardian. Example: "jane.johnson@example.com"</param>
-/// <param name="IsPrimary">Indicates if this is the primary guardian contact. Example: true</param>
 /// <example>
 /// {
 ///     "fullName": "Jane Marie Johnson",
@@ -17,18 +12,29 @@ namespace SchoolAdmissions.Core.DTOs.Admission;
 ///     "isPrimary": true
 /// }
 /// </example>
-public sealed record AddGuardianRequest(
+public sealed record AddGuardianRequest
+{
+    /// <summary>Full name of the guardian (2-100 characters).</summary>
+    /// <example>Jane Marie Johnson</example>
     [Required, MinLength(2), MaxLength(100)]
-    string FullName,
+    public required string FullName { get; init; }
 
+    /// <summary>Relationship to the student (max 50 characters).</summary>
+    /// <example>Mother</example>
     [Required, MaxLength(50)]
-    string Relationship,
+    public required string Relationship { get; init; }
 
+    /// <summary>Phone number in international format.</summary>
+    /// <example>+1-555-123-4567</example>
     [Required, Phone]
-    string PhoneNumber,
+    public required string PhoneNumber { get; init; }
 
+    /// <summary>Email address of the guardian.</summary>
+    /// <example>jane.johnson@example.com</example>
     [Required, EmailAddress]
-    string Email,
+    public required string Email { get; init; }
 
-    bool IsPrimary
-);
+    /// <summary>Indicates if this is the primary guardian contact.</summary>
+    /// <example>true</example>
+    public bool IsPrimary { get; init; }
+}

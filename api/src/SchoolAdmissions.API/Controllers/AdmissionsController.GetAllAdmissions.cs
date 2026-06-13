@@ -29,18 +29,22 @@ public sealed partial class AdmissionsController
     {
         if (pageNumber < 1)
         {
-            return BadRequest(new ErrorResponse(
-                "Invalid Request",
-                "pageNumber must be greater than or equal to 1.",
-                HttpContext.TraceIdentifier));
+            return BadRequest(new ErrorResponse
+            {
+                Error = "Invalid Request",
+                Detail = "pageNumber must be greater than or equal to 1.",
+                TraceId = HttpContext.TraceIdentifier
+            });
         }
 
         if (pageCount < 1 || pageCount > MaxPageCount)
         {
-            return BadRequest(new ErrorResponse(
-                "Invalid Request",
-                $"pageCount must be between 1 and {MaxPageCount}.",
-                HttpContext.TraceIdentifier));
+            return BadRequest(new ErrorResponse
+            {
+                Error = "Invalid Request",
+                Detail = $"pageCount must be between 1 and {MaxPageCount}.",
+                TraceId = HttpContext.TraceIdentifier
+            });
         }
 
         var result = await queryProcessor.ProcessAsync(

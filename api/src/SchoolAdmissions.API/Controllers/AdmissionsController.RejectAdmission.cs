@@ -30,10 +30,14 @@ public sealed partial class AdmissionsController
                 new RejectAdmissionCommand(admissionId!, request.OfficerId, request.RejectionReason),
                 cancellationToken);
 
-            return Ok(new DecisionResponse(
-                id, ApplicationStatus.Rejected.ToString(),
-                request.OfficerId, request.RejectionReason, DateTimeOffset.UtcNow,
-                "Application REJECTED. The applicant will be notified with the decision."));
+            return Ok(new DecisionResponse
+            {
+                AdmissionId = id,
+                Status = ApplicationStatus.Rejected.ToString(),
+                OfficerId = request.OfficerId,
+                DecidedAt = DateTimeOffset.UtcNow,
+                Message = "Application REJECTED. The applicant will be notified with the decision."
+            });
         }
         catch (DomainException ex)
         {

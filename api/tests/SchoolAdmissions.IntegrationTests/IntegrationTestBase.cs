@@ -33,30 +33,30 @@ public abstract class IntegrationTestBase : IDisposable
             AcademicYear = "2025-2026" 
         };
 
-    protected static AddGuardianRequest PrimaryGuardianRequest() => new(
-        FullName: "Sarah Johnson",
-        Relationship: "Mother",
-        PhoneNumber: "+1-555-0100",
-        Email: "sarah@example.com",
-        IsPrimary: true
-    );
+    protected static AddGuardianRequest PrimaryGuardianRequest() => new(){
+        FullName = "Sarah Johnson",
+        Relationship = "Mother",
+        PhoneNumber = "+1-555-0100",
+        Email = "sarah@example.com",
+        IsPrimary = true
+    };
 
-    protected static AddGuardianRequest SecondaryGuardianRequest() => new(
-        FullName: "Tom Johnson",
-        Relationship: "Father",
-        PhoneNumber: "+1-555-0200",
-        Email: "tom@example.com",
-        IsPrimary: false
-    );
+    protected static AddGuardianRequest SecondaryGuardianRequest() => new(){
+        FullName = "Tom Johnson",
+        Relationship = "Father",
+        PhoneNumber = "+1-555-0200",
+        Email = "tom@example.com",
+        IsPrimary = false
+    };
 
     protected static StartReviewRequest ReviewRequest(string officerId = "officer-001") =>
-        new(OfficerId: officerId);
+        new() {OfficerId = officerId};
 
     protected static ApproveAdmissionRequest ApproveRequest(string officerId = "officer-001") =>
-        new(OfficerId: officerId, Remarks: "All requirements verified");
+        new() {OfficerId = officerId, Remarks = "All requirements verified"};
 
     protected static RejectAdmissionRequest RejectRequest(string officerId = "officer-001") =>
-        new(OfficerId: officerId, RejectionReason: "Documentation incomplete");
+        new() {OfficerId = officerId, RejectionReason = "Documentation incomplete"};
 
     /// <summary>
     /// Runs through the full happy-path lifecycle up to and including Submission.
