@@ -79,7 +79,9 @@ public sealed class StartAdmissionTests(RunningApiFixture fixture)
         var response = await Client.StartAdmissionAsync(ValidStartRequest(age));
         if (response.StatusCode == HttpStatusCode.BadRequest)
         {
+            // For debugging: what's the error?
             var content = response.Content;
+            System.Console.WriteLine($"Age {age} returned error: {content}");
         }
         
         response.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);

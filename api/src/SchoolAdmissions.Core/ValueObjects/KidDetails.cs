@@ -48,9 +48,11 @@ public sealed record KidDetails
             Grade = grade.Trim()
         };
 
-        if (details.CurrentAge < MinimumAgeYears || details.CurrentAge > MaximumAgeYears)
+        // Age validation: must be between 3 and 18 years old (inclusive)
+        var currentAge = details.CurrentAge;
+        if (currentAge < MinimumAgeYears || currentAge > MaximumAgeYears)
         {
-            throw new InvalidAgeException(details.CurrentAge, MinimumAgeYears, MaximumAgeYears);
+            throw new InvalidAgeException(currentAge, MinimumAgeYears, MaximumAgeYears);
         }
 
         return details;
