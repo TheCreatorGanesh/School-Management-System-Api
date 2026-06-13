@@ -18,12 +18,13 @@ public sealed class GuardianTests(RunningApiFixture fixture)
     {
         var startResp = await Client.StartAdmissionAsync(ValidStartRequest());
         var id = startResp.Content!.AdmissionId;
-
-        var response = await Client.AddGuardianAsync(id, PrimaryGuardianRequest());
+        
+        var primaryGuardianRequest = PrimaryGuardianRequest();
+        var response = await Client.AddGuardianAsync(id, primaryGuardianRequest);
 
         response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
         response.Content!.IsPrimary.Should().BeTrue();
-        response.Content.GuardianFullName.Should().Be("Sarah Johnson");
+        response.Content.GuardianFullName.Should().Be(primaryGuardianRequest.FullName);
     }
 
     [Fact]

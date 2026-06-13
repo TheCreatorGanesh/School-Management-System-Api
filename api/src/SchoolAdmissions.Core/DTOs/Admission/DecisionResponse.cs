@@ -6,15 +6,15 @@ public sealed record DecisionResponse
 {
     /// <summary>The unique identifier of the admission.</summary>
     /// <example>"ADM-2026-0001"</example>
-    public string AdmissionId { get; init; } = default!;
+    public required string AdmissionId { get; init; }
 
     /// <summary>Current status after the decision (e.g. Approved, Rejected, PendingReview).</summary>
     /// <example>"Approved"</example>
-    public string Status { get; init; } = default!;
+    public required string Status { get; init; }
 
     /// <summary>Identifier of the officer who made the decision.</summary>
     /// <example>"OFF-123"</example>
-    public string OfficerId { get; init; } = default!;
+    public required string OfficerId { get; init; }
 
     /// <summary>Optional remarks provided by the officer.</summary>
     /// <example>"All documents verified"</example>
@@ -26,6 +26,6 @@ public sealed record DecisionResponse
 
     /// <summary>Human-readable message describing the outcome.</summary>
     /// <example>"Admission approved successfully"</example>
-    public string Message { get; init; } = default!;
+    public required string Message { get; init; }
 
 }
