@@ -1,5 +1,5 @@
 using System.Net.Http.Json;
-using SchoolAdmissions.API.DTOs;
+using SchoolAdmissions.Core.DTOs;
 
 namespace SchoolAdmissions.IntegrationTests.Fixtures;
 

@@ -1,7 +1,7 @@
 using EventFlow;
 using EventFlow.Queries;
 using Microsoft.AspNetCore.Mvc;
-using SchoolAdmissions.API.DTOs;
+using SchoolAdmissions.Core.DTOs;
 using SchoolAdmissions.Core.Exceptions;
 using SchoolAdmissions.Core.Identities;
 

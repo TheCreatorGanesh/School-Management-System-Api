@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using SchoolAdmissions.API.DTOs;
+using SchoolAdmissions.Core.DTOs;
 using SchoolAdmissions.Application.Commands;
+using SchoolAdmissions.Core.DTOs.Admission;
 using SchoolAdmissions.Core.Exceptions;
 using SchoolAdmissions.Core.Identities;
 using SchoolAdmissions.Core.ValueObjects;

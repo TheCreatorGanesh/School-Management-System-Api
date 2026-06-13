@@ -1,6 +1,7 @@
 using Refit;
-using SchoolAdmissions.API.DTOs;
+using SchoolAdmissions.Core.DTOs;
 using SchoolAdmissions.Application.ReadModels;
+using SchoolAdmissions.Core.DTOs.Admission;
 using SchoolAdmissions.IntegrationTests.Clients;
 using SchoolAdmissions.IntegrationTests.Fixtures;
 
@@ -24,12 +25,13 @@ public abstract class IntegrationTestBase : IDisposable
 
     // ── Shared request builders ───────────────────────────────────────────────
 
-    protected static StartAdmissionRequest ValidStartRequest(int kidAge = 8) => new(
-        KidFullName: "Emma Johnson",
-        DateOfBirth: DateTime.UtcNow.AddYears(-kidAge),
-        Grade: "Grade 3",
-        AcademicYear: "2025-2026"
-    );
+    protected static StartAdmissionRequest ValidStartRequest(int kidAge = 8) => new() 
+        { 
+            KidFullName = "Emma Johnson", 
+            DateOfBirth = DateTime.UtcNow.AddYears(-kidAge), 
+            Grade = "Grade 3", 
+            AcademicYear = "2025-2026" 
+        };
 
     protected static AddGuardianRequest PrimaryGuardianRequest() => new(
         FullName: "Sarah Johnson",
