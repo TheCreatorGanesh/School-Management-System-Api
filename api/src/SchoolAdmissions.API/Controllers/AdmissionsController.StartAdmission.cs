@@ -34,8 +34,8 @@ public sealed partial class AdmissionsController
             await commandBus.PublishAsync(command, cancellationToken);
 
             logger.LogInformation(
-                "Admission application started: {AdmissionId} for kid: {KidFullName}",
-                admissionId.Value, request.KidFullName);
+                "Admission application started: {AdmissionId} for kid: {KidFullName} with DateOfBirth: {KidDateOfBirth} for Grade: {Grade}",
+                admissionId.Value, request.KidFullName, request.DateOfBirth, request.Grade);
 
             return CreatedAtAction(
                 nameof(GetAdmission),
@@ -50,6 +50,9 @@ public sealed partial class AdmissionsController
         }
         catch (DomainException ex)
         {
+            logger.LogError(
+                "Admission application failed for kid: {KidFullName} with DateOfBirth: {KidDateOfBirth} for Grade: {Grade}. Error: {Error}",
+                request.KidFullName, request.DateOfBirth, request.Grade, ex.Message);
             return BadRequest(DomainError(ex));
         }
     }

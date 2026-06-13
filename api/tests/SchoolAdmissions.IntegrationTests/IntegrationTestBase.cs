@@ -1,6 +1,5 @@
+using Bogus;
 using Refit;
-using SchoolAdmissions.Core.DTOs;
-using SchoolAdmissions.Application.ReadModels;
 using SchoolAdmissions.Core.DTOs.Admission;
 using SchoolAdmissions.IntegrationTests.Clients;
 using SchoolAdmissions.IntegrationTests.Fixtures;
@@ -14,6 +13,7 @@ namespace SchoolAdmissions.IntegrationTests;
 public abstract class IntegrationTestBase : IDisposable
 {
     protected readonly IAdmissionsApiClient Client;
+    private static readonly Faker Faker = new();
 
     protected IntegrationTestBase(RunningApiFixture fixture)
     {
@@ -27,25 +27,25 @@ public abstract class IntegrationTestBase : IDisposable
 
     protected static StartAdmissionRequest ValidStartRequest(int kidAge = 8) => new() 
         { 
-            KidFullName = "Emma Johnson", 
+            KidFullName = Faker.Name.FullName(), 
             DateOfBirth = DateTime.UtcNow.AddYears(-kidAge), 
-            Grade = "Grade 3", 
+            Grade = $"Grade {Faker.Random.Number(kidAge-5,kidAge-5+20)}", 
             AcademicYear = "2025-2026" 
         };
 
     protected static AddGuardianRequest PrimaryGuardianRequest() => new(){
-        FullName = "Sarah Johnson",
+        FullName = Faker.Name.FullName(),
         Relationship = "Mother",
-        PhoneNumber = "+1-555-0100",
-        Email = "sarah@example.com",
+        PhoneNumber = Faker.Phone.PhoneNumber(),
+        Email = Faker.Internet.Email(),
         IsPrimary = true
     };
 
     protected static AddGuardianRequest SecondaryGuardianRequest() => new(){
-        FullName = "Tom Johnson",
+        FullName = Faker.Name.FullName(),
         Relationship = "Father",
-        PhoneNumber = "+1-555-0200",
-        Email = "tom@example.com",
+        PhoneNumber = Faker.Phone.PhoneNumber(),
+        Email = Faker.Internet.Email(),
         IsPrimary = false
     };
 

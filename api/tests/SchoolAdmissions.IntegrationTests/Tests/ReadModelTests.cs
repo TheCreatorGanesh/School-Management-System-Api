@@ -54,7 +54,8 @@ public sealed class ReadModelTests(RunningApiFixture fixture)
     [Fact]
     public async Task GetAdmission_AfterStart_ReturnsCorrectReadModel()
     {
-        var startResp = await Client.StartAdmissionAsync(ValidStartRequest());
+        var validStartRequest = ValidStartRequest();
+        var startResp = await Client.StartAdmissionAsync(validStartRequest);
         var id = startResp.Content!.AdmissionId;
 
         var readResp = await Client.GetAdmissionAsync(id);
@@ -62,24 +63,25 @@ public sealed class ReadModelTests(RunningApiFixture fixture)
         readResp.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
         var rm = readResp.Content!;
         rm.AdmissionId.Should().Be(id);
-        rm.KidFullName.Should().Be("Emma Johnson");
-        rm.AcademicYear.Should().Be("2025-2026");
+        rm.KidFullName.Should().Be(validStartRequest.KidFullName);
+        rm.AcademicYear.Should().Be(validStartRequest.AcademicYear);
         rm.Status.Should().Be("Draft");
-        rm.Grade.Should().Be("Grade 3");
+        rm.Grade.Should().Be(validStartRequest.Grade);
     }
 
     [Fact]
     public async Task GetAdmission_AfterGuardianAdded_ReturnsGuardianInReadModel()
     {
         var id = (await Client.StartAdmissionAsync(ValidStartRequest())).Content!.AdmissionId;
-        await Client.AddGuardianAsync(id, PrimaryGuardianRequest());
+        var primaryGuardianRequest = PrimaryGuardianRequest();
+        await Client.AddGuardianAsync(id, primaryGuardianRequest);
 
         var rm = (await Client.GetAdmissionAsync(id)).Content!;
 
         rm.Guardians.Should().HaveCount(1);
-        rm.Guardians[0].FullName.Should().Be("Sarah Johnson");
+        rm.Guardians[0].FullName.Should().Be(primaryGuardianRequest.FullName);
         rm.Guardians[0].IsPrimary.Should().BeTrue();
-        rm.Guardians[0].Email.Should().Be("sarah@example.com");
+        rm.Guardians[0].Email.Should().Be(primaryGuardianRequest.Email.ToLower());
     }
 
     [Fact]

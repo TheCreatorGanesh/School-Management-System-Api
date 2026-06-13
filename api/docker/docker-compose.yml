@@ -32,7 +32,7 @@ services:
     image: schooladmissions-api:dev
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
-      ConnectionStrings__PostgreSQL: ${ConnectionStrings__PostgreSQL}
+      ConnectionStrings__PostgreSQL: ${ConnectionStrings__PostgreSQL_Docker}
       ASPNETCORE_URLS: ${ASPNETCORE_URLS}
     ports:
       - "${API_PORT}:8080"

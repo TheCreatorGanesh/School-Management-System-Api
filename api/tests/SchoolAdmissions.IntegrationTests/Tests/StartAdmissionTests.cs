@@ -1,3 +1,4 @@
+using System.Net;
 using FluentAssertions;
 using SchoolAdmissions.IntegrationTests.Fixtures;
 
@@ -49,10 +50,11 @@ public sealed class StartAdmissionTests(RunningApiFixture fixture)
     [Fact]
     public async Task StartAdmission_ReturnsCorrectKidNameAndDraftStatus()
     {
-        var response = await Client.StartAdmissionAsync(ValidStartRequest());
+        var validStartRequest = ValidStartRequest();
+        var response = await Client.StartAdmissionAsync(validStartRequest);
 
         var body = response.Content!;
-        body.KidFullName.Should().Be("Emma Johnson");
+        body.KidFullName.Should().Be(validStartRequest.KidFullName);
         body.Status.Should().Be("Draft");
         body.AdmissionId.Should().NotBeNullOrWhiteSpace();
         body.StartedAt.Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(1));
@@ -75,7 +77,11 @@ public sealed class StartAdmissionTests(RunningApiFixture fixture)
     public async Task StartAdmission_WithAgeBoundary_Returns201(int age)
     {
         var response = await Client.StartAdmissionAsync(ValidStartRequest(age));
-
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+        {
+            var content = response.Content;
+        }
+        
         response.StatusCode.Should().Be(System.Net.HttpStatusCode.Created);
     }
 
