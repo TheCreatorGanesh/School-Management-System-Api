@@ -27,11 +27,13 @@ public sealed partial class AdmissionsController
         {
             await commandBus.PublishAsync(new SubmitAdmissionCommand(admissionId!), cancellationToken);
 
-            return Ok(new SubmitAdmissionResponse(
-                id,
-                ApplicationStatus.Submitted.ToString(),
-                DateTimeOffset.UtcNow,
-                "Application submitted. Awaiting admissions officer review."));
+            return Ok(new SubmitAdmissionResponse
+                {
+                AdmissionId = id,
+                Status = ApplicationStatus.Submitted.ToString(),
+                SubmittedAt = DateTimeOffset.UtcNow,
+                Message = "Application submitted. Awaiting admissions officer review."
+                });
         }
         catch (DomainException ex)
         {

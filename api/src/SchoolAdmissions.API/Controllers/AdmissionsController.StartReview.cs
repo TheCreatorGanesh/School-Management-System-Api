@@ -29,10 +29,13 @@ public partial class AdmissionsController
             await commandBus.PublishAsync(
                 new StartReviewCommand(admissionId!, request.OfficerId), cancellationToken);
 
-            return Ok(new StartReviewResponse(
-                id, ApplicationStatus.UnderReview.ToString(),
-                request.OfficerId,
-                "Application is now under active review."));
+            return Ok(new StartReviewResponse
+            {
+                AdmissionId = id,
+                Status = ApplicationStatus.UnderReview.ToString(),
+                OfficerId = request.OfficerId,
+                Message = "Application is now under active review."
+            });
         }
         catch (DomainException ex)
         {

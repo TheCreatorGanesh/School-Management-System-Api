@@ -44,12 +44,13 @@ public sealed class GuardianTests(RunningApiFixture fixture)
 
         for (var i = 0; i < 3; i++)
         {
-            var req = new AddGuardianRequest(
-                FullName: $"Guardian {i}",
-                Relationship: "Relative",
-                PhoneNumber: $"+1-555-010{i}",
-                Email: $"guardian{i}@example.com",
-                IsPrimary: i == 0);
+            var req = new AddGuardianRequest(){
+                FullName = $"Guardian {i}",
+                Relationship = "Relative",
+                PhoneNumber = $"+1-555-010{i}",
+                Email = $"guardian{i}@example.com",
+                IsPrimary = i == 0
+            };
 
             var resp = await Client.AddGuardianAsync(id, req);
             resp.StatusCode.Should().Be(System.Net.HttpStatusCode.OK, $"guardian {i} should be accepted");

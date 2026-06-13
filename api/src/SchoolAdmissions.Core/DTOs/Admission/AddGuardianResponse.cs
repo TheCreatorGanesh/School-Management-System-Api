@@ -2,9 +2,6 @@ namespace SchoolAdmissions.Core.DTOs.Admission;
 
 /// <summary>Response after adding a guardian to an admission.</summary>
 /// <remarks>
-/// Contains the admission reference and details of the added guardian.
-/// 
-/// Example JSON response:
 /// {
 ///     "admissionId": "ADM-2024-0001",
 ///     "guardianFullName": "John Michael Doe",
@@ -14,15 +11,19 @@ namespace SchoolAdmissions.Core.DTOs.Admission;
 /// </remarks>
 public sealed record AddGuardianResponse
 {
-    /// <summary>Admission identifier. Example: "ADM-2024-0001".</summary>
+    /// <summary>Admission identifier.</summary>
+    /// <example>ADM-2024-0001</example>
     public string AdmissionId { get; init; } = null!;
 
-    /// <summary>Full name of the added guardian. Example: "Jane Marie Johnson".</summary>
+    /// <summary>Full name of the added guardian.</summary>
+    /// <example>Jane Marie Johnson</example>
     public string GuardianFullName { get; init; } = null!;
 
-    /// <summary>Indicates if this guardian is the primary contact. Example: true.</summary>
+    /// <summary>Indicates if this guardian is the primary contact.</summary>
+    /// <example>true</example>
     public bool IsPrimary { get; init; }
 
-    /// <summary>Operation message. Example: "Guardian added successfully".</summary>
+    /// <summary>Operation message.</summary>
+    /// <example>Guardian added successfully</example>
     public string Message { get; init; } = null!;
 }
