@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using SchoolAdmissions.API.DTOs;
+using SchoolAdmissions.Core.DTOs;
 using SchoolAdmissions.Application.Queries;
+
+#pragma warning disable CS1573 // Parameter has no matching param tag in the XML comment (but other parameters do)
 
 namespace SchoolAdmissions.API.Controllers;
 

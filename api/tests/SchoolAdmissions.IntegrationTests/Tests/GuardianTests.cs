@@ -1,4 +1,6 @@
 using FluentAssertions;
+using SchoolAdmissions.Core.DTOs;
+using SchoolAdmissions.Core.DTOs.Admission;
 using SchoolAdmissions.IntegrationTests.Fixtures;
 
 namespace SchoolAdmissions.IntegrationTests.Tests;
@@ -42,7 +44,7 @@ public sealed class GuardianTests(RunningApiFixture fixture)
 
         for (var i = 0; i < 3; i++)
         {
-            var req = new SchoolAdmissions.API.DTOs.AddGuardianRequest(
+            var req = new AddGuardianRequest(
                 FullName: $"Guardian {i}",
                 Relationship: "Relative",
                 PhoneNumber: $"+1-555-010{i}",

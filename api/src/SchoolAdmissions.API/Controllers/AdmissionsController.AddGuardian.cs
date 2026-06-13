@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using SchoolAdmissions.API.DTOs;
 using SchoolAdmissions.Application.Commands;
+using SchoolAdmissions.Core.DTOs;
+using SchoolAdmissions.Core.DTOs.Admission;
 using SchoolAdmissions.Core.Exceptions;
 using SchoolAdmissions.Core.ValueObjects;
 
@@ -16,6 +17,7 @@ public sealed partial class AdmissionsController
     [ProducesResponseType(typeof(AddGuardianResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [Produces("application/json")]
     public async Task<IActionResult> AddGuardian(
         [FromRoute] string id,
         [FromBody] AddGuardianRequest request,
@@ -36,9 +38,14 @@ public sealed partial class AdmissionsController
             var command = new AddGuardianCommand(admissionId!, guardian);
             await commandBus.PublishAsync(command, cancellationToken);
 
-            return Ok(new AddGuardianResponse(
-                id, request.FullName, request.IsPrimary,
-                $"Guardian '{request.FullName}' added successfully."));
+            return Ok(
+                new AddGuardianResponse
+                {
+                    AdmissionId = id,
+                    GuardianFullName = request.FullName,
+                    IsPrimary = request.IsPrimary,
+                    Message = $"Guardian '{request.FullName}' added successfully."
+                });
         }
         catch (DomainException ex)
         {

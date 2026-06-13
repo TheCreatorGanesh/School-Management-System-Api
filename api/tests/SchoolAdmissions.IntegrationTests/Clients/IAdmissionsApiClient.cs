@@ -1,7 +1,8 @@
 using Refit;
-using SchoolAdmissions.API.DTOs;
+using SchoolAdmissions.Core.DTOs;
 using SchoolAdmissions.Application.Queries;
 using SchoolAdmissions.Application.ReadModels;
+using SchoolAdmissions.Core.DTOs.Admission;
 
 namespace SchoolAdmissions.IntegrationTests.Clients;
 
