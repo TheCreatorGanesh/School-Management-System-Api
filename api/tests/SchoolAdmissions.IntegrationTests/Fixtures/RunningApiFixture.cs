@@ -18,7 +18,17 @@ public sealed class RunningApiFixture : IAsyncLifetime, IDisposable
 
     public async Task InitializeAsync()
     {
-        HttpClient = new HttpClient
+        var handler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = (message, cert, chain, errors) =>
+            {
+                if (message.RequestUri?.Host == "localhost" || message.RequestUri?.Host == "127.0.0.1")
+                    return true;
+                return errors == System.Net.Security.SslPolicyErrors.None;
+            }
+        };
+
+        HttpClient = new HttpClient(handler)
         {
             BaseAddress = new Uri(BaseAddress + "/"),
             Timeout = TimeSpan.FromSeconds(30)

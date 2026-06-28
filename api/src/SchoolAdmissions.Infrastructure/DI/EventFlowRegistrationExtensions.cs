@@ -62,6 +62,9 @@ public static class EventFlowRegistrationExtensions
 
             // ⑤ PostgreSQL read model — one row per admission in the admission table
             .UsePostgreSqlReadModel<AdmissionReadModel>()
+            .UsePostgreSqlReadModel<StaffReadModel>()
+            .UsePostgreSqlReadModel<ClassReadModel>()
+            .UsePostgreSqlReadModel<NotificationReadModel>()
 
             // ⑥ Build the EventFlow internal resolver
             .CreateResolver(validateRegistrations: false);
