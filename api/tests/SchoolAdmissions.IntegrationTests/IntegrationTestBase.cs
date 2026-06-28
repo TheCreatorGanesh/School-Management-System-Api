@@ -14,6 +14,7 @@ namespace SchoolAdmissions.IntegrationTests;
 public abstract class IntegrationTestBase : IDisposable
 {
     protected readonly IAdmissionsApiClient Client;
+    private string AuthHeader { get; set; } = string.Empty;
 
     protected IntegrationTestBase(RunningApiFixture fixture)
     {
@@ -25,13 +26,17 @@ public abstract class IntegrationTestBase : IDisposable
 
     protected async Task<string> GetAuthHeaderAsync()
     {
-        var loginResponse = await Client.LoginAsync(new LoginRequest
+        if (AuthHeader == string.Empty)
         {
-            StaffId = "erodriguez_staff",
-            Password = "securePassword123"
-        });
-        loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-        return $"Bearer {loginResponse.Content!.Token}";
+            var loginResponse = await Client.LoginAsync(new LoginRequest
+            {
+                StaffId = "erodriguez_staff",
+                Password = "securePassword123"
+            });
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            AuthHeader = $"Bearer {loginResponse.Content!.Token}";
+        }
+        return AuthHeader;
     }
 
     public void Dispose() { }
