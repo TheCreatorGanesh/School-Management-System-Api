@@ -12,9 +12,7 @@ public sealed class ProfileControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task ProfileController_GetProfile_WithValidToken_ReturnsProfile()
     {
-        var authHeader = await GetAuthHeaderAsync();
-
-        var response = await Client.GetProfileAsync(authHeader);
+        var response = await ProfileClient.GetProfileAsync();
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         response.Content.Should().NotBeNull();
@@ -24,7 +22,7 @@ public sealed class ProfileControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task ProfileController_GetProfile_WithoutToken_Returns401()
     {
-        var response = await Client.GetProfileAsync(string.Empty);
+        var response = await UnauthenticatedProfileClient.GetProfileAsync();
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
@@ -32,8 +30,6 @@ public sealed class ProfileControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task ProfileController_UpdateProfile_WithValidToken_UpdatesProfile()
     {
-        var authHeader = await GetAuthHeaderAsync();
-
         var updateRequest = new ProfileUpdateRequest
         {
             AdminName = "Dr. Elena Rodriguez-Smith",
@@ -43,7 +39,7 @@ public sealed class ProfileControllerTests(RunningApiFixture fixture)
             AdminRole = "Department Lead"
         };
 
-        var response = await Client.UpdateProfileAsync(authHeader, updateRequest);
+        var response = await ProfileClient.UpdateProfileAsync(updateRequest);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         response.Content.Should().NotBeNull();
@@ -54,9 +50,7 @@ public sealed class ProfileControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task ProfileController_GetClasses_WithValidToken_ReturnsClasses()
     {
-        var authHeader = await GetAuthHeaderAsync();
-
-        var response = await Client.GetClassesAsync(authHeader);
+        var response = await ProfileClient.GetClassesAsync();
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         response.Content.Should().NotBeNull();
@@ -65,8 +59,6 @@ public sealed class ProfileControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task ProfileController_RequestClass_WithValidToken_CreatesPendingClassRequest()
     {
-        var authHeader = await GetAuthHeaderAsync();
-
         var request = new RequestClassAssignmentRequest
         {
             ClassName = "Algebra II",
@@ -75,15 +67,14 @@ public sealed class ProfileControllerTests(RunningApiFixture fixture)
             ScheduleTime = "10:30 AM"
         };
 
-        var response = await Client.RequestClassAsync(authHeader, request);
+        var response = await ProfileClient.RequestClassAsync(request);
 
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         response.Content.Should().NotBeNull();
         response.Content!.Status.Should().Be("Pending");
         response.Content.RequestId.Should().NotBeEmpty();
 
-        // Verify the class now shows up in the user's classes list
-        var classesResponse = await Client.GetClassesAsync(authHeader);
+        var classesResponse = await ProfileClient.GetClassesAsync();
         classesResponse.Content!.Any(c => c.ClassName == "Algebra II").Should().BeTrue();
     }
 }

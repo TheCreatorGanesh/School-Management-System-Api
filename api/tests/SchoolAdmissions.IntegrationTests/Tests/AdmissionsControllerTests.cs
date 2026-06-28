@@ -12,8 +12,6 @@ public sealed class AdmissionsControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task AdmissionsController_RegisterStudent_WithValidToken_CreatesPendingRegistrationAndNotification()
     {
-        var authHeader = await GetAuthHeaderAsync();
-
         var request = new StudentRegistrationRequest
         {
             StudentName = "Timothy Vance Jr",
@@ -29,15 +27,14 @@ public sealed class AdmissionsControllerTests(RunningApiFixture fixture)
             PrevYear = "2026-2027"
         };
 
-        var response = await Client.RegisterStudentAsync(authHeader, request);
+        var response = await AdmissionsClient.RegisterStudentAsync(request);
 
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         response.Content.Should().NotBeNull();
         response.Content!.Status.Should().Be("Pending Review");
         response.Content.RegistrationId.Should().NotBeEmpty();
 
-        // Verify notification is created
-        var notificationsResponse = await Client.GetNotificationsAsync(authHeader);
+        var notificationsResponse = await NotificationsClient.GetNotificationsAsync();
         notificationsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         notificationsResponse.Content!.Any(n => n.Message.Contains("Timothy Vance Jr")).Should().BeTrue();
     }

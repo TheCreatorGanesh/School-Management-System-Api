@@ -12,7 +12,7 @@ public sealed class AuthControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task AuthController_Login_WithValidCredentials_ReturnsTokenAndProfile()
     {
-        var response = await Client.LoginAsync(new LoginRequest
+        var response = await AuthClient.LoginAsync(new LoginRequest
         {
             StaffId = "erodriguez_staff",
             Password = "securePassword123"
@@ -27,7 +27,7 @@ public sealed class AuthControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task AuthController_Login_WithInvalidCredentials_Returns401()
     {
-        var response = await Client.LoginAsync(new LoginRequest
+        var response = await AuthClient.LoginAsync(new LoginRequest
         {
             StaffId = "erodriguez_staff",
             Password = "wrongPassword"

@@ -1,9 +1,5 @@
-using System.Net;
-using FluentAssertions;
-using SchoolAdmissions.Core.DTOs;
 using SchoolAdmissions.IntegrationTests.Clients;
 using SchoolAdmissions.IntegrationTests.Fixtures;
-using Refit;
 
 namespace SchoolAdmissions.IntegrationTests;
 
@@ -13,31 +9,34 @@ namespace SchoolAdmissions.IntegrationTests;
 [Collection(RunningApiCollection.Name)]
 public abstract class IntegrationTestBase : IDisposable
 {
-    protected readonly IAdmissionsApiClient Client;
-    private string AuthHeader { get; set; } = string.Empty;
+    protected readonly IAuthApiClient AuthClient;
+    protected readonly IAdmissionsApiClient AdmissionsClient;
+    protected readonly IFacultyApiClient FacultyClient;
+    protected readonly IProfileApiClient ProfileClient;
+    protected readonly IProfileApiClient UnauthenticatedProfileClient;
+    protected readonly ISearchApiClient SearchClient;
+    protected readonly INotificationsApiClient NotificationsClient;
+    protected readonly IHealthApiClient HealthClient;
+
+    private readonly HttpClient _unauthenticatedHttpClient;
 
     protected IntegrationTestBase(RunningApiFixture fixture)
     {
-        Client = RestService.For<IAdmissionsApiClient>(fixture.HttpClient, new RefitSettings
-        {
-            ContentSerializer = new SystemTextJsonContentSerializer()
-        });
+        var httpClient = fixture.HttpClient;
+
+        AuthClient = RefitClientFactory.Create<IAuthApiClient>(httpClient);
+        AdmissionsClient = RefitClientFactory.Create<IAdmissionsApiClient>(httpClient);
+        FacultyClient = RefitClientFactory.Create<IFacultyApiClient>(httpClient);
+        ProfileClient = RefitClientFactory.Create<IProfileApiClient>(httpClient);
+        SearchClient = RefitClientFactory.Create<ISearchApiClient>(httpClient);
+        NotificationsClient = RefitClientFactory.Create<INotificationsApiClient>(httpClient);
+        HealthClient = RefitClientFactory.Create<IHealthApiClient>(httpClient);
+
+        _unauthenticatedHttpClient = RefitClientFactory.CreateUnauthenticatedHttpClient(
+            httpClient.BaseAddress!,
+            httpClient.Timeout);
+        UnauthenticatedProfileClient = RefitClientFactory.Create<IProfileApiClient>(_unauthenticatedHttpClient);
     }
 
-    protected async Task<string> GetAuthHeaderAsync()
-    {
-        if (AuthHeader == string.Empty)
-        {
-            var loginResponse = await Client.LoginAsync(new LoginRequest
-            {
-                StaffId = "erodriguez_staff",
-                Password = "securePassword123"
-            });
-            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-            AuthHeader = $"Bearer {loginResponse.Content!.Token}";
-        }
-        return AuthHeader;
-    }
-
-    public void Dispose() { }
+    public void Dispose() => _unauthenticatedHttpClient.Dispose();
 }
