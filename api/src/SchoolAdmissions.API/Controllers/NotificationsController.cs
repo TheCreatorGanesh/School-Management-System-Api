@@ -7,6 +7,9 @@ using SchoolAdmissions.Core.DTOs;
 
 namespace SchoolAdmissions.API.Controllers;
 
+/// <summary>
+/// Controller for retrieving user alerts and system notifications.
+/// </summary>
 [Authorize]
 [ApiController]
 [Route("api/v1/notifications")]
@@ -16,6 +19,15 @@ public sealed class NotificationsController(
     ILogger<NotificationsController> logger
 ) : ControllerBase
 {
+    /// <summary>
+    /// Retrieve system notifications and alerts for the logged-in staff member.
+    /// </summary>
+    /// <remarks>
+    /// Returns a list of all active or archived notifications for the current authenticated user.
+    /// </remarks>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="200">A list of notifications and alerts.</response>
+    /// <response code="401">Unauthorized / Missing or invalid token.</response>
     [HttpGet]
     [ProducesResponseType(typeof(List<NotificationItem>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]

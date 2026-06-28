@@ -11,6 +11,18 @@ namespace SchoolAdmissions.API.Controllers;
 
 public sealed partial class AdmissionsController
 {
+    /// <summary>
+    /// Enroll a new student and start the admissions review process.
+    /// </summary>
+    /// <remarks>
+    /// Initiates a new student admission, configures the primary parent/guardian contact, 
+    /// submits the application for review, and generates a notification for the admissions officer.
+    /// </remarks>
+    /// <param name="request">The student registration request details.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="201">Student successfully registered and application submitted for review.</response>
+    /// <response code="400">Invalid registration details provided or domain rule violation.</response>
+    /// <response code="401">Unauthorized / Missing or invalid token.</response>
     [Authorize]
     [HttpPost("register")]
     [ProducesResponseType(typeof(StudentRegistrationResponse), StatusCodes.Status201Created)]

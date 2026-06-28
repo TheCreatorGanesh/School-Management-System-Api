@@ -11,6 +11,9 @@ using SchoolAdmissions.Core.Utilities;
 
 namespace SchoolAdmissions.API.Controllers;
 
+/// <summary>
+/// Controller handling staff authentication and session management.
+/// </summary>
 [ApiController]
 [Route("api/v1/auth")]
 [Produces("application/json")]
@@ -20,6 +23,17 @@ public sealed class AuthController(
     ILogger<AuthController> logger
 ) : ControllerBase
 {
+    /// <summary>
+    /// Authenticates a staff member and generates a JWT.
+    /// </summary>
+    /// <remarks>
+    /// Validates the provided staff ID and password. On success, returns a JWT token 
+    /// along with the user's profile information.
+    /// </remarks>
+    /// <param name="request">The login request containing credentials.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="200">Successful authentication, returning the JWT token and user profile.</response>
+    /// <response code="401">Invalid staff ID or password.</response>
     [HttpPost("login")]
     [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
@@ -90,6 +104,15 @@ public sealed class AuthController(
         });
     }
 
+    /// <summary>
+    /// Invalidate the current session / log out.
+    /// </summary>
+    /// <remarks>
+    /// Logs out the user and invalidates the session. Since authentication is token-based (JWT), 
+    /// the client should discard the token upon receiving a successful logout response.
+    /// </remarks>
+    /// <response code="200">Successfully logged out.</response>
+    /// <response code="401">Unauthorized / Invalid token.</response>
     [Authorize]
     [HttpPost("logout")]
     [ProducesResponseType(typeof(LogoutResponse), StatusCodes.Status200OK)]

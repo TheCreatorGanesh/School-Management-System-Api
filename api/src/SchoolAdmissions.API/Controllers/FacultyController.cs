@@ -8,6 +8,9 @@ using SchoolAdmissions.Core.Utilities;
 
 namespace SchoolAdmissions.API.Controllers;
 
+/// <summary>
+/// Controller for managing faculty onboarding and related school operations.
+/// </summary>
 [Authorize]
 [ApiController]
 [Route("api/v1/faculty")]
@@ -17,6 +20,18 @@ public sealed class FacultyController(
     ILogger<FacultyController> logger
 ) : ControllerBase
 {
+    /// <summary>
+    /// Onboard a new faculty member.
+    /// </summary>
+    /// <remarks>
+    /// Processes onboarding details, generates a unique employee ID and staff username, 
+    /// hashes a default password, and creates the faculty record in the system.
+    /// </remarks>
+    /// <param name="request">The faculty onboarding request details.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="201">Faculty member successfully onboarded, returning generated employee details.</response>
+    /// <response code="400">Invalid onboarding details provided.</response>
+    /// <response code="401">Unauthorized / Missing or invalid token.</response>
     [HttpPost("onboard")]
     [ProducesResponseType(typeof(FacultyOnboardingResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
