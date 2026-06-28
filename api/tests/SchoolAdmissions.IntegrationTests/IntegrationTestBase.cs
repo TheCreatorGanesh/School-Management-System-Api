@@ -1,3 +1,6 @@
+using System.Net;
+using FluentAssertions;
+using SchoolAdmissions.Core.DTOs;
 using SchoolAdmissions.IntegrationTests.Clients;
 using SchoolAdmissions.IntegrationTests.Fixtures;
 using Refit;
@@ -18,6 +21,17 @@ public abstract class IntegrationTestBase : IDisposable
         {
             ContentSerializer = new SystemTextJsonContentSerializer()
         });
+    }
+
+    protected async Task<string> GetAuthHeaderAsync()
+    {
+        var loginResponse = await Client.LoginAsync(new LoginRequest
+        {
+            StaffId = "erodriguez_staff",
+            Password = "securePassword123"
+        });
+        loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        return $"Bearer {loginResponse.Content!.Token}";
     }
 
     public void Dispose() { }
