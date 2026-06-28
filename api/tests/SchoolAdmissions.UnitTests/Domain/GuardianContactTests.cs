@@ -1,12 +1,9 @@
 using FluentAssertions;
 using SchoolAdmissions.Core.ValueObjects;
+using Xunit;
 
 namespace SchoolAdmissions.UnitTests.Core;
 
-/// <summary>
-/// Tests for the <see cref="GuardianContact"/> value object factory method.
-/// Covers argument validation and field normalization (email lowercase, trimming).
-/// </summary>
 public sealed class GuardianContactTests
 {
     private static GuardianContact ValidGuardian(
@@ -17,10 +14,8 @@ public sealed class GuardianContactTests
         bool isPrimary = true) =>
         GuardianContact.Create(fullName, relationship, phone, email, isPrimary);
 
-    // ── Happy-path ────────────────────────────────────────────────────────────
-
     [Fact]
-    public void Create_WithValidData_ReturnsGuardianContact()
+    public void GuardianContact_Create_WithValidData_ReturnsGuardianContact()
     {
         var guardian = ValidGuardian();
 
@@ -32,27 +27,23 @@ public sealed class GuardianContactTests
     }
 
     [Fact]
-    public void Create_NonPrimaryGuardian_SetsIsPrimaryFalse()
+    public void GuardianContact_Create_NonPrimaryGuardian_SetsIsPrimaryFalse()
     {
         var guardian = ValidGuardian(isPrimary: false);
 
         guardian.IsPrimary.Should().BeFalse();
     }
 
-    // ── Normalization: email is lowercased ────────────────────────────────────
-
     [Fact]
-    public void Create_WithMixedCaseEmail_NormalizesToLowercase()
+    public void GuardianContact_Create_WithMixedCaseEmail_NormalizesToLowercase()
     {
         var guardian = ValidGuardian(email: "SARAH@EXAMPLE.COM");
 
         guardian.Email.Should().Be("sarah@example.com");
     }
 
-    // ── Normalization: values are trimmed ────────────────────────────────────
-
     [Fact]
-    public void Create_WithPaddedValues_TrimsCorrectly()
+    public void GuardianContact_Create_WithPaddedValues_TrimsCorrectly()
     {
         var guardian = ValidGuardian(
             fullName: "  Sarah Johnson  ",
@@ -64,14 +55,12 @@ public sealed class GuardianContactTests
         guardian.PhoneNumber.Should().Be("+1-555-0100");
     }
 
-    // ── Guards: blank arguments ───────────────────────────────────────────────
-
     [Theory]
     [InlineData("", "Mother", "+1-555-0100", "sarah@ex.com")]
     [InlineData("Sarah", "", "+1-555-0100", "sarah@ex.com")]
     [InlineData("Sarah", "Mother", "", "sarah@ex.com")]
     [InlineData("Sarah", "Mother", "+1-555-0100", "")]
-    public void Create_WithBlankRequiredField_ThrowsArgumentException(
+    public void GuardianContact_Create_WithBlankRequiredField_ThrowsArgumentException(
         string name, string rel, string phone, string email)
     {
         var act = () => GuardianContact.Create(name, rel, phone, email, true);
@@ -79,10 +68,8 @@ public sealed class GuardianContactTests
         act.Should().Throw<ArgumentException>();
     }
 
-    // ── Value equality (record semantics) ─────────────────────────────────────
-
     [Fact]
-    public void TwoGuardiansWithSameData_AreValueEqual()
+    public void GuardianContact_Equals_TwoGuardiansWithSameData_AreValueEqual()
     {
         var g1 = ValidGuardian();
         var g2 = ValidGuardian();
@@ -91,7 +78,7 @@ public sealed class GuardianContactTests
     }
 
     [Fact]
-    public void TwoGuardiansWithDifferentEmail_AreNotEqual()
+    public void GuardianContact_Equals_TwoGuardiansWithDifferentEmail_AreNotEqual()
     {
         var g1 = ValidGuardian(email: "a@a.com");
         var g2 = ValidGuardian(email: "b@b.com");
