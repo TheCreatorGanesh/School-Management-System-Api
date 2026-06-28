@@ -3,11 +3,9 @@ using SchoolAdmissions.Core.Exceptions;
 using SchoolAdmissions.Infrastructure.DI;
 using SchoolAdmissions.Infrastructure.Migrations;
 using EventFlow.PostgreSql;
-using EventFlow.PostgreSql.Connections;
 using EventFlow.PostgreSql.EventStores;
 using Microsoft.OpenApi;
 using Microsoft.AspNetCore.Authorization;
-using Swashbuckle.AspNetCore.SwaggerGen;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -109,21 +107,6 @@ builder.Services.AddOpenApi(options =>
 // Add Swagger generator
 builder.Services.AddSwaggerGen();
 
-/*
-// Add Swagger generator with JWT security support
-builder.Services.AddSwaggerGen(options =>
-{
-    options.AddSecurityDefinition("BearerAuth", new OpenApiSecurityScheme
-    {
-        Type = SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT",
-        Description = "Provide JWT Access Token. Do not add Bearer it will be added automatically"
-    });
-
-    options.OperationFilter<AuthorizeCheckOperationFilter>();
-});
-*/
 // ── EventFlow + PostgreSQL ────────────────────────────────────────────────────
 // This single call wires up:
 //   • EventFlow resolver (internal IoC)
@@ -287,29 +270,3 @@ app.MapGet("/health", (ILogger<Program> logger) =>
 }).WithName("HealthCheck").WithTags("Infrastructure").WithSummary("Get service health status").WithDescription("Checks database connectivity and EventFlow infrastructure initialization, returning detailed dependencies status.");
 
 app.Run();
-/*
-/// <summary>
-/// Operation filter to add Bearer security schemes to operations decorated with [Authorize] and not [AllowAnonymous].
-/// </summary>
-public class AuthorizeCheckOperationFilter : IOperationFilter
-{
-    public void Apply(OpenApiOperation operation, OperationFilterContext context)
-    {
-        var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
-        var hasAuthorize = metadata.Any(m => m is AuthorizeAttribute);
-        var hasAllowAnonymous = metadata.Any(m => m is AllowAnonymousAttribute);
-
-        if (hasAuthorize && !hasAllowAnonymous)
-        {
-            operation.Security ??= new List<OpenApiSecurityRequirement>();
-            operation.Security.Add(new OpenApiSecurityRequirement
-            {
-                {
-                    new OpenApiSecuritySchemeReference("BearerAuth", context.Document),
-                    new List<string>()
-                }
-            });
-        }
-    }
-}
-*/
