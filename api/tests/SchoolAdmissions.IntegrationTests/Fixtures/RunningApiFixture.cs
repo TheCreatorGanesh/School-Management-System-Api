@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using SchoolAdmissions.Core.DTOs;
 
@@ -10,6 +11,7 @@ namespace SchoolAdmissions.IntegrationTests.Fixtures;
 public sealed class RunningApiFixture : IAsyncLifetime, IDisposable
 {
     public HttpClient HttpClient { get; private set; } = null!;
+    public string AuthHeader { get; private set; } = string.Empty;
 
     /// <summary>
     /// Resolved when the fixture is created (not from the API container's environment).
@@ -35,6 +37,7 @@ public sealed class RunningApiFixture : IAsyncLifetime, IDisposable
         };
 
         Exception? lastError = null;
+        var isHealthy = false;
 
         for (var attempt = 0; attempt < 3; attempt++)
         {
@@ -50,7 +53,10 @@ public sealed class RunningApiFixture : IAsyncLifetime, IDisposable
 
                 var health = await response.Content.ReadFromJsonAsync<HealthCheckResponse>();
                 if (health?.Status == "Healthy")
-                    return;
+                {
+                    isHealthy = true;
+                    break;
+                }
 
                 lastError = new InvalidOperationException(
                     health is null
@@ -66,13 +72,37 @@ public sealed class RunningApiFixture : IAsyncLifetime, IDisposable
                 await Task.Delay(TimeSpan.FromSeconds(1));
         }
 
-        throw new InvalidOperationException(
-            $"Integration tests require a running School Admissions API at {BaseAddress}. " +
-            $"Start the API and PostgreSQL, then run tests again. " +
-            $"Set {IntegrationTestConfiguration.ApiUrlEnvironmentVariableName} in your shell or IDE, " +
-            $"add it to docker/.env (for host runs), or set IntegrationTests:BaseUrl in appsettings.json. " +
-            $"Last error: {lastError?.Message}",
-            lastError);
+        if (!isHealthy)
+        {
+            throw new InvalidOperationException(
+                $"Integration tests require a running School Admissions API at {BaseAddress}. " +
+                $"Start the API and PostgreSQL, then run tests again. " +
+                $"Set {IntegrationTestConfiguration.ApiUrlEnvironmentVariableName} in your shell or IDE, " +
+                $"add it to docker/.env (for host runs), or set IntegrationTests:BaseUrl in appsettings.json. " +
+                $"Last error: {lastError?.Message}",
+                lastError);
+        }
+
+        // Perform login once to get the authorization header
+        using var loginResponse = await HttpClient.PostAsJsonAsync("api/v1/auth/login", new LoginRequest
+        {
+            StaffId = "erodriguez_staff",
+            Password = "securePassword123"
+        });
+
+        if (!loginResponse.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException($"Pre-login failed during test fixture initialization with status code {loginResponse.StatusCode}.");
+        }
+
+        var loginContent = await loginResponse.Content.ReadFromJsonAsync<LoginResponse>();
+        if (loginContent is null || string.IsNullOrWhiteSpace(loginContent.Token))
+        {
+            throw new InvalidOperationException("Pre-login returned an empty token.");
+        }
+
+        AuthHeader = $"Bearer {loginContent.Token}";
+        HttpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(AuthHeader);
     }
 
     public Task DisposeAsync() => Task.CompletedTask;

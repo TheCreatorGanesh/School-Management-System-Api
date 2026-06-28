@@ -11,10 +11,10 @@ public sealed class HealthCheckTests(RunningApiFixture fixture)
     [Fact]
     public async Task HealthCheck_Get_ReturnsOk()
     {
-        var response = await Client.GetHealthAsync();
+        var response = await HealthClient.GetHealthAsync();
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        
+
         var health = response.Content;
         health.Should().NotBeNull();
         health!.Status.Should().Be("Healthy");

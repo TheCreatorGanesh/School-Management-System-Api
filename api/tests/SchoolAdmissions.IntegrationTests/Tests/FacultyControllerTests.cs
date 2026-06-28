@@ -12,7 +12,6 @@ public sealed class FacultyControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task FacultyController_Onboard_WithValidToken_CreatesStaffProfileAndSearchable()
     {
-        var authHeader = await GetAuthHeaderAsync();
         var uniqueId = Guid.NewGuid().ToString("N")[..8];
         var teacherName = $"Professor Sarah Connor {uniqueId}";
 
@@ -27,15 +26,14 @@ public sealed class FacultyControllerTests(RunningApiFixture fixture)
             PhotoUrl = "https://example.com/sarah.jpg"
         };
 
-        var response = await Client.OnboardFacultyAsync(authHeader, request);
+        var response = await FacultyClient.OnboardAsync(request);
 
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         response.Content.Should().NotBeNull();
         response.Content!.StaffId.Should().NotBeNullOrWhiteSpace();
         response.Content.OnboardingStatus.Should().Be("Active");
 
-        // Verify search finds the newly onboarded teacher
-        var searchResponse = await Client.SearchAsync(authHeader, teacherName);
+        var searchResponse = await SearchClient.SearchAsync(teacherName);
         searchResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         searchResponse.Content!.Teachers.Any(t => t.TeacherName == teacherName).Should().BeTrue();
     }
