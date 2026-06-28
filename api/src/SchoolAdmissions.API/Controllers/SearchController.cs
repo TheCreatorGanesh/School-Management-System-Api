@@ -7,6 +7,9 @@ using SchoolAdmissions.Core.DTOs;
 
 namespace SchoolAdmissions.API.Controllers;
 
+/// <summary>
+/// Controller for dashboard search operations across students, teachers, and classes.
+/// </summary>
 [Authorize]
 [ApiController]
 [Route("api/v1/search")]
@@ -16,6 +19,17 @@ public sealed class SearchController(
     ILogger<SearchController> logger
 ) : ControllerBase
 {
+    /// <summary>
+    /// Execute a global search query.
+    /// </summary>
+    /// <remarks>
+    /// Searches for students, teachers, and classes matching the search term 'q'.
+    /// </remarks>
+    /// <param name="q">The search query keyword (non-empty).</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="200">The search results containing students, teachers, and classes.</response>
+    /// <response code="400">Search query parameter 'q' is missing or empty.</response>
+    /// <response code="401">Unauthorized / Missing or invalid token.</response>
     [HttpGet]
     [ProducesResponseType(typeof(DashboardSearchResult), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]

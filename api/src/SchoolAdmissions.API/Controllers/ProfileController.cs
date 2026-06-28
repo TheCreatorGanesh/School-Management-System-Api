@@ -10,6 +10,9 @@ using SchoolAdmissions.Core.Identities;
 
 namespace SchoolAdmissions.API.Controllers;
 
+/// <summary>
+/// Controller for managing staff user profiles, assigned classes, and preferences.
+/// </summary>
 [Authorize]
 [ApiController]
 [Route("api/v1/profile")]
@@ -26,6 +29,16 @@ public sealed class ProfileController(
     private string GetCurrentEmployeeId() =>
         User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new InvalidOperationException("Employee ID claim not found.");
 
+    /// <summary>
+    /// Retrieve the profile of the current logged-in staff member.
+    /// </summary>
+    /// <remarks>
+    /// Gets detailed profile information of the currently authenticated staff member using their username from the security claims.
+    /// </remarks>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="200">The profile details of the staff member.</response>
+    /// <response code="401">Unauthorized / Missing or invalid token.</response>
+    /// <response code="404">Profile not found.</response>
     [HttpGet]
     [ProducesResponseType(typeof(UserProfile), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
@@ -60,6 +73,18 @@ public sealed class ProfileController(
         });
     }
 
+    /// <summary>
+    /// Update the current logged-in staff member's profile.
+    /// </summary>
+    /// <remarks>
+    /// Updates specific profile fields (name, email, role, phone, department) of the current authenticated user.
+    /// </remarks>
+    /// <param name="request">The fields to update.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="200">The updated profile details.</response>
+    /// <response code="400">Invalid profile details provided.</response>
+    /// <response code="401">Unauthorized / Missing or invalid token.</response>
+    /// <response code="404">Profile not found.</response>
     [HttpPut]
     [ProducesResponseType(typeof(UserProfile), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -110,6 +135,15 @@ public sealed class ProfileController(
         });
     }
 
+    /// <summary>
+    /// Get the list of classes assigned to the logged-in teacher.
+    /// </summary>
+    /// <remarks>
+    /// Retrieves all active class assignments, schedule times, and student counts for the teacher.
+    /// </remarks>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="200">A list of assigned classes.</response>
+    /// <response code="401">Unauthorized / Missing or invalid token.</response>
     [HttpGet("classes")]
     [ProducesResponseType(typeof(List<AssignedClass>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
@@ -131,6 +165,16 @@ public sealed class ProfileController(
         return Ok(response);
     }
 
+    /// <summary>
+    /// Request a new class assignment.
+    /// </summary>
+    /// <remarks>
+    /// Creates a request for a new class assignment (name, room, schedule, times) which is instantly approved for feedback purposes.
+    /// </remarks>
+    /// <param name="request">The class assignment request details.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="201">The class assignment was requested and processed.</response>
+    /// <response code="401">Unauthorized / Missing or invalid token.</response>
     [HttpPost("classes/request")]
     [ProducesResponseType(typeof(RequestClassAssignmentResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
@@ -159,6 +203,16 @@ public sealed class ProfileController(
         });
     }
 
+    /// <summary>
+    /// Retrieve the current user's notification preferences.
+    /// </summary>
+    /// <remarks>
+    /// Gets preferences for email alerts, system messages, and weekly summaries.
+    /// </remarks>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="200">The user's notification settings.</response>
+    /// <response code="401">Unauthorized / Missing or invalid token.</response>
+    /// <response code="404">Profile not found.</response>
     [HttpGet("notifications")]
     [ProducesResponseType(typeof(NotificationSettings), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
@@ -185,6 +239,17 @@ public sealed class ProfileController(
         });
     }
 
+    /// <summary>
+    /// Update the current user's notification preferences.
+    /// </summary>
+    /// <remarks>
+    /// Updates preferences for email alerts, system messages, and weekly summaries.
+    /// </remarks>
+    /// <param name="request">The notification preferences to update.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="200">The updated notification settings.</response>
+    /// <response code="401">Unauthorized / Missing or invalid token.</response>
+    /// <response code="404">Profile not found.</response>
     [HttpPut("notifications")]
     [ProducesResponseType(typeof(NotificationSettings), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]

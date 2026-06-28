@@ -233,6 +233,6 @@ app.MapGet("/health", (ILogger<Program> logger) =>
             error = ex.Message
         }, statusCode: StatusCodes.Status500InternalServerError);
     }
-}).WithName("HealthCheck").WithTags("Infrastructure");
+}).WithName("HealthCheck").WithTags("Infrastructure").WithSummary("Get service health status").WithDescription("Checks database connectivity and EventFlow infrastructure initialization, returning detailed dependencies status.");
 
 app.Run();
