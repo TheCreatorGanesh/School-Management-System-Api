@@ -64,3 +64,4 @@ nunit-*.xml
 *.swp
 .vscode/
 *.sln.DotSettings.user
+swagger.yaml

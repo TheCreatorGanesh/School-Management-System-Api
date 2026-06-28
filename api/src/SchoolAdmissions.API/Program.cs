@@ -17,6 +17,41 @@ builder.Logging
 // ── MVC ───────────────────────────────────────────────────────────────────────
 builder.Services.AddControllers();
 
+// ── CORS ─────────────────────────────────────────────────────────────────────
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CorsPolicy", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials();
+    });
+});
+
+// ── Authentication ───────────────────────────────────────────────────────────
+var jwtSection = builder.Configuration.GetSection("Jwt");
+var key = System.Text.Encoding.UTF8.GetBytes(jwtSection["Key"] ?? "StAcademicSchoolManagementSystemSecuredKey123!");
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtSection["Issuer"] ?? "http://localhost:8080",
+        ValidAudience = jwtSection["Audience"] ?? "http://localhost:4200",
+        IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(key)
+    };
+});
+
 // ── OpenAPI (built-in .NET 10 + Scalar UI) ───────────────────────────────────
 builder.Services.AddOpenApi(options =>
 {
@@ -48,6 +83,7 @@ builder.Services.AddSchoolAdmissionsEventFlow(builder.Configuration);
 
 // ── Run PostgreSQL schema migration before server starts serving requests ─────
 builder.Services.AddHostedService<DatabaseMigratorService>();
+builder.Services.AddHostedService<SchoolAdmissions.API.Services.SeedingService>();
 
 var app = builder.Build();
 
@@ -75,6 +111,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseCors("CorsPolicy");
+
 // ── Global domain exception safety-net ───────────────────────────────────────
 // Catches any DomainException that bubbles past a controller action filter
 app.Use(async (context, next) =>
@@ -96,6 +134,7 @@ app.Use(async (context, next) =>
     }
 });
 
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
