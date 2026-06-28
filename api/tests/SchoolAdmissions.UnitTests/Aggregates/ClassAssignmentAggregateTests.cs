@@ -10,7 +10,7 @@ public sealed class ClassAssignmentAggregateTests
     private static ClassAssignmentAggregate NewAggregate() => new(ClassAssignmentId.New);
 
     [Fact]
-    public void Create_WithValidParameters_EmitsClassAssignmentCreated()
+    public void ClassAssignmentAggregate_Create_WithValidParameters_EmitsClassAssignmentCreated()
     {
         var agg = NewAggregate();
 
@@ -27,7 +27,7 @@ public sealed class ClassAssignmentAggregateTests
     }
 
     [Fact]
-    public void Create_CalledTwice_ThrowsInvalidOperationException()
+    public void ClassAssignmentAggregate_Create_CalledTwice_ThrowsInvalidOperationException()
     {
         var agg = NewAggregate();
         agg.Create(
@@ -57,7 +57,7 @@ public sealed class ClassAssignmentAggregateTests
     [InlineData("EDU", "Physics", "", "Room", "MWF")]
     [InlineData("EDU", "Physics", "10:00", "", "MWF")]
     [InlineData("EDU", "Physics", "10:00", "Room", "")]
-    public void Create_WithBlankArguments_ThrowsArgumentException(
+    public void ClassAssignmentAggregate_Create_WithBlankArguments_ThrowsArgumentException(
         string employeeId, string className, string scheduleTime, string room, string scheduleDays)
     {
         var agg = NewAggregate();

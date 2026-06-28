@@ -10,7 +10,7 @@ public sealed class StaffAggregateTests
     private static StaffAggregate NewAggregate() => new(StaffId.New);
 
     [Fact]
-    public void Create_WithValidParameters_EmitsStaffCreated()
+    public void StaffAggregate_Create_WithValidParameters_EmitsStaffCreated()
     {
         var agg = NewAggregate();
 
@@ -38,7 +38,7 @@ public sealed class StaffAggregateTests
     }
 
     [Fact]
-    public void UpdateProfile_OnCreatedStaff_Succeeds()
+    public void StaffAggregate_UpdateProfile_OnCreatedStaff_Succeeds()
     {
         var agg = NewAggregate();
         agg.Create(
@@ -73,7 +73,7 @@ public sealed class StaffAggregateTests
     }
 
     [Fact]
-    public void UpdateNotifications_OnCreatedStaff_Succeeds()
+    public void StaffAggregate_UpdateNotifications_OnCreatedStaff_Succeeds()
     {
         var agg = NewAggregate();
         agg.Create(
@@ -106,7 +106,7 @@ public sealed class StaffAggregateTests
     }
 
     [Fact]
-    public void UpdateProfile_BeforeCreated_ThrowsInvalidOperationException()
+    public void StaffAggregate_UpdateProfile_BeforeCreated_ThrowsInvalidOperationException()
     {
         var agg = NewAggregate();
 

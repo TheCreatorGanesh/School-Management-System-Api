@@ -1,30 +1,22 @@
 using FluentAssertions;
 using SchoolAdmissions.Core.Exceptions;
 using SchoolAdmissions.Core.ValueObjects;
+using Xunit;
 
 namespace SchoolAdmissions.UnitTests.Core;
 
-/// <summary>
-/// Tests for the <see cref="KidDetails"/> value object factory method.
-/// Covers the age-boundary invariant: valid range is [3, 18] inclusive.
-/// </summary>
 public sealed class KidDetailsTests
 {
-    // ── Happy-path: boundary values ───────────────────────────────────────────
-
     [Theory]
     [InlineData(3)]
     [InlineData(10)]
     [InlineData(18)]
-    public void Create_WithValidAge_ReturnsKidDetails(int age)
+    public void KidDetails_Create_WithValidAge_ReturnsKidDetails(int age)
     {
-        // Arrange
         var dob = DateTime.UtcNow.AddYears(-age);
 
-        // Act
         var act = () => KidDetails.Create("Emma Johnson", dob, "Grade 3");
 
-        // Assert
         act.Should().NotThrow();
         var kid = KidDetails.Create("Emma Johnson", dob, "Grade 3");
         kid.FullName.Should().Be("Emma Johnson");
@@ -32,13 +24,11 @@ public sealed class KidDetailsTests
         kid.CurrentAge.Should().Be(age);
     }
 
-    // ── Invariant: too young ──────────────────────────────────────────────────
-
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
-    public void Create_WithAgeTooYoung_ThrowsInvalidAgeException(int age)
+    public void KidDetails_Create_WithAgeTooYoung_ThrowsInvalidAgeException(int age)
     {
         var dob = DateTime.UtcNow.AddYears(-age);
 
@@ -48,13 +38,11 @@ public sealed class KidDetailsTests
             .WithMessage($"*{age}*3*18*");
     }
 
-    // ── Invariant: too old ────────────────────────────────────────────────────
-
     [Theory]
     [InlineData(19)]
     [InlineData(21)]
     [InlineData(30)]
-    public void Create_WithAgeTooOld_ThrowsInvalidAgeException(int age)
+    public void KidDetails_Create_WithAgeTooOld_ThrowsInvalidAgeException(int age)
     {
         var dob = DateTime.UtcNow.AddYears(-age);
 
@@ -64,12 +52,10 @@ public sealed class KidDetailsTests
             .WithMessage($"*{age}*3*18*");
     }
 
-    // ── Guard: null / empty name ──────────────────────────────────────────────
-
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
-    public void Create_WithBlankName_ThrowsArgumentException(string name)
+    public void KidDetails_Create_WithBlankName_ThrowsArgumentException(string name)
     {
         var validDob = DateTime.UtcNow.AddYears(-8);
 
@@ -79,7 +65,7 @@ public sealed class KidDetailsTests
     }
 
     [Fact]
-    public void Create_WithBlankGrade_ThrowsArgumentException()
+    public void KidDetails_Create_WithBlankGrade_ThrowsArgumentException()
     {
         var validDob = DateTime.UtcNow.AddYears(-8);
 
@@ -88,10 +74,8 @@ public sealed class KidDetailsTests
         act.Should().Throw<ArgumentException>();
     }
 
-    // ── Value: name is trimmed ────────────────────────────────────────────────
-
     [Fact]
-    public void Create_WithLeadingTrailingSpaces_TrimsNameAndGrade()
+    public void KidDetails_Create_WithLeadingTrailingSpaces_TrimsNameAndGrade()
     {
         var dob = DateTime.UtcNow.AddYears(-7);
 
@@ -101,15 +85,11 @@ public sealed class KidDetailsTests
         kid.Grade.Should().Be("Grade 1");
     }
 
-    // ── Age calculation: birthday not yet this year ───────────────────────────
-
     [Fact]
-    public void CurrentAge_BirthdayNotYetThisYear_ReturnsCorrectAge()
+    public void KidDetails_CurrentAge_BirthdayNotYetThisYear_ReturnsCorrectAge()
     {
-        // Force birthday to be always in the future within the year
         var today = DateTime.UtcNow;
         var birthdayThisYear = today.AddDays(30);
-        // Use 7 years ago same month/day, but with future offset — so birthday hasn't happened yet
         var dob = new DateTime(today.Year - 7, birthdayThisYear.Month, birthdayThisYear.Day);
 
         var kid = new KidDetails
@@ -119,7 +99,6 @@ public sealed class KidDetailsTests
             Grade = "Grade 1"
         };
 
-        // Birthday hasn't occurred this year yet → should be 6, not 7
         kid.CurrentAge.Should().Be(6);
     }
 }

@@ -10,7 +10,7 @@ public sealed class NotificationAggregateTests
     private static NotificationAggregate NewAggregate() => new(NotificationId.New);
 
     [Fact]
-    public void Create_WithValidParameters_EmitsNotificationCreated()
+    public void NotificationAggregate_Create_WithValidParameters_EmitsNotificationCreated()
     {
         var agg = NewAggregate();
 
@@ -26,7 +26,7 @@ public sealed class NotificationAggregateTests
     }
 
     [Fact]
-    public void Create_CalledTwice_ThrowsInvalidOperationException()
+    public void NotificationAggregate_Create_CalledTwice_ThrowsInvalidOperationException()
     {
         var agg = NewAggregate();
         agg.Create(
@@ -49,7 +49,7 @@ public sealed class NotificationAggregateTests
     }
 
     [Fact]
-    public void MarkAsRead_OnCreatedNotification_Succeeds()
+    public void NotificationAggregate_MarkAsRead_OnCreatedNotification_Succeeds()
     {
         var agg = NewAggregate();
         agg.Create(
@@ -66,7 +66,7 @@ public sealed class NotificationAggregateTests
     }
 
     [Fact]
-    public void MarkAsRead_BeforeCreated_ThrowsInvalidOperationException()
+    public void NotificationAggregate_MarkAsRead_BeforeCreated_ThrowsInvalidOperationException()
     {
         var agg = NewAggregate();
 
