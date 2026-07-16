@@ -95,11 +95,17 @@ public sealed class SearchDashboardQueryHandler
             "SELECT * FROM admission WHERE LOWER(kidfullname) LIKE @SearchTerm OR LOWER(grade) LIKE @SearchTerm",
             param);
 
-        var studentsList = studentRows.Select(s => new SearchStudentItem
+        var studentsList = studentRows.Select(s =>
         {
-            StudentId = s.AdmissionId,
-            StudentName = s.KidFullName,
-            Grade = s.Grade
+            var guid = SchoolAdmissions.Core.Utilities.IdentityGuidParser.ParseGuid(s.AdmissionId);
+            var hash = Math.Abs(guid.GetHashCode()) % 9000 + 1000;
+            var year = s.StartedAt.Year;
+            return new SearchStudentItem
+            {
+                StudentId = $"STU-{year}-{hash}",
+                StudentName = s.KidFullName,
+                Grade = s.Grade
+            };
         }).ToList();
 
         // 2. Search teachers (from staff)
