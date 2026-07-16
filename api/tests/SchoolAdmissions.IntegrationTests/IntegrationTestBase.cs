@@ -17,6 +17,7 @@ public abstract class IntegrationTestBase : IDisposable
     protected readonly ISearchApiClient SearchClient;
     protected readonly INotificationsApiClient NotificationsClient;
     protected readonly IHealthApiClient HealthClient;
+    protected readonly IStudentsApiClient StudentsClient;
 
     private readonly HttpClient _unauthenticatedHttpClient;
 
@@ -31,6 +32,7 @@ public abstract class IntegrationTestBase : IDisposable
         SearchClient = RefitClientFactory.Create<ISearchApiClient>(httpClient);
         NotificationsClient = RefitClientFactory.Create<INotificationsApiClient>(httpClient);
         HealthClient = RefitClientFactory.Create<IHealthApiClient>(httpClient);
+        StudentsClient = RefitClientFactory.Create<IStudentsApiClient>(httpClient);
 
         _unauthenticatedHttpClient = RefitClientFactory.CreateUnauthenticatedHttpClient(
             httpClient.BaseAddress!,
