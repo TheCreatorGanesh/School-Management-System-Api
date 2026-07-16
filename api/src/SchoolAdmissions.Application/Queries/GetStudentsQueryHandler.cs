@@ -74,30 +74,30 @@ public sealed class GetStudentsQueryHandler
         };
 
         // Query total count matching the filters
-        var countRows = await _connection.QueryAsync<int>(
-            default,
-            cancellationToken,
-            """
-            SELECT COUNT(*)::int FROM admission
-            WHERE status IN @Statuses
-              AND (@Search IS NULL OR LOWER(kidfullname) LIKE @Search OR LOWER(admissionid) LIKE @Search)
-            """,
-            parameters);
+                var countRows = await _connection.QueryAsync<int>(
+                        default,
+                        cancellationToken,
+                        """
+                        SELECT COUNT(*)::int FROM admission
+                        WHERE status = ANY(@Statuses)
+                            AND (@Search IS NULL OR LOWER(kidfullname) LIKE @Search OR LOWER(admissionid) LIKE @Search)
+                        """,
+                        parameters);
 
         var totalStudents = countRows.FirstOrDefault();
 
         // Query rows for the current page
-        var rows = await _connection.QueryAsync<AdmissionReadModel>(
-            default,
-            cancellationToken,
-            """
-            SELECT * FROM admission
-            WHERE status IN @Statuses
-              AND (@Search IS NULL OR LOWER(kidfullname) LIKE @Search OR LOWER(admissionid) LIKE @Search)
-            ORDER BY startedat DESC
-            LIMIT @Limit OFFSET @Offset
-            """,
-            parameters);
+                var rows = await _connection.QueryAsync<AdmissionReadModel>(
+                        default,
+                        cancellationToken,
+                        """
+                        SELECT * FROM admission
+                        WHERE status = ANY(@Statuses)
+                            AND (@Search IS NULL OR LOWER(kidfullname) LIKE @Search OR LOWER(admissionid) LIKE @Search)
+                        ORDER BY startedat DESC
+                        LIMIT @Limit OFFSET @Offset
+                        """,
+                        parameters);
 
         var studentRecords = rows.Select(s =>
         {
