@@ -54,4 +54,53 @@ public sealed class StudentsController(
 
         return Ok(result);
     }
+
+    /// <summary>
+    /// Retrieve detailed information for a specific student.
+    /// </summary>
+    /// <remarks>
+    /// Returns comprehensive student details including personal information, academic standing, parental contact, and enrollment history.
+    /// </remarks>
+    /// <param name="studentId">Unique student identification code (e.g., STU-2024-0412)</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="200">Detailed student information retrieved successfully.</response>
+    /// <response code="400">Invalid student ID format.</response>
+    /// <response code="401">Unauthorized / Missing or invalid token.</response>
+    /// <response code="404">Student not found.</response>
+    [HttpGet("{studentId}")]
+    [ProducesResponseType(typeof(StudentDetails), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetStudentDetails(
+        string studentId,
+        CancellationToken cancellationToken = default)
+    {
+        logger.LogInformation("Fetching details for student ID: {StudentId}", studentId);
+
+        if (string.IsNullOrWhiteSpace(studentId) || !System.Text.RegularExpressions.Regex.IsMatch(studentId, "^STU-\\d{4}-\\d{4}$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            return BadRequest(new ErrorResponse
+            {
+                Error = "Bad Request",
+                Detail = "Invalid student ID format. Expected format is STU-YYYY-XXXX (e.g. STU-2024-0412).",
+                TraceId = HttpContext.TraceIdentifier
+            });
+        }
+
+        var query = new GetStudentDetailsQuery(studentId);
+        var result = await queryProcessor.ProcessAsync(query, cancellationToken);
+
+        if (result == null)
+        {
+            return NotFound(new ErrorResponse
+            {
+                Error = "Not Found",
+                Detail = $"Student with ID '{studentId}' not found.",
+                TraceId = HttpContext.TraceIdentifier
+            });
+        }
+
+        return Ok(result);
+    }
 }

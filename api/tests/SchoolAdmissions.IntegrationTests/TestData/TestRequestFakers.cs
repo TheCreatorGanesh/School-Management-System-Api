@@ -22,7 +22,7 @@ internal static class TestRequestFakers
             .RuleFor(r => r.ParentName, f => f.Name.FullName())
             .RuleFor(r => r.ParentRelation, f => f.PickRandom(GuardianRelations))
             .RuleFor(r => r.ParentPhone, f => f.Phone.PhoneNumber("+1 (###) ###-####"))
-            .RuleFor(r => r.ParentEmail, f => f.Internet.Email(provider: "example.com"))
+            .RuleFor(r => r.ParentEmail, f => f.Internet.Email(provider: "example.com").ToLowerInvariant())
             .RuleFor(r => r.PrevSchool, f => $"{f.Address.City()} {f.PickRandom("Elementary", "Middle", "High")} School")
             .RuleFor(r => r.PrevGpa, f => (float)Math.Round(f.Random.Float(2.0f, 4.0f), 2))
             .RuleFor(r => r.PrevYear, f => $"{DateTime.UtcNow.Year - 1}-{DateTime.UtcNow.Year}")
@@ -57,7 +57,7 @@ internal static class TestRequestFakers
     {
         return new Faker<ProfileUpdateRequest>()
             .RuleFor(r => r.AdminName, f => $"Dr. {f.Name.FullName()}")
-            .RuleFor(r => r.AdminEmail, f => f.Internet.Email(provider: "academic-high.edu"))
+            .RuleFor(r => r.AdminEmail, f => f.Internet.Email(provider: "academic-high.edu").ToLowerInvariant())
             .RuleFor(r => r.AdminPhone, f => f.Phone.PhoneNumber("+1 (###) ###-####"))
             .RuleFor(r => r.AdminDept, f => $"{f.PickRandom(Departments)} Office {f.Address.BuildingNumber()}")
             .RuleFor(r => r.AdminRole, f => f.PickRandom("Department Lead", "Admissions Officer", "Academic Coordinator"))

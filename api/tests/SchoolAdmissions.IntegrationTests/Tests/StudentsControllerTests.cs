@@ -58,4 +58,82 @@ public sealed class StudentsControllerTests(RunningApiFixture fixture)
             activeFilterResponse.Content!.Students.Should().NotContain(s => s.Name == registerRequest.StudentName);
         }
     }
+
+    [Fact]
+    public async Task StudentsController_GetStudentDetails_ReturnsStudentDetails_WhenFound()
+    {
+        // 1. Arrange - register a unique student to ensure we have a record
+        var registerRequest = TestRequestFakers.StudentRegistration();
+        var registerResponse = await AdmissionsClient.RegisterStudentAsync(registerRequest);
+        registerResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        // Fetch registry to get the stable computed Student ID of the registered student
+        var registryResponse = await StudentsClient.GetStudentsAsync(search: registerRequest.StudentName);
+        registryResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var matchingStudent = registryResponse.Content!.Students.FirstOrDefault(s => s.Name == registerRequest.StudentName);
+        matchingStudent.Should().NotBeNull();
+        var studentId = matchingStudent!.StudentId;
+
+        // 2. Act
+        var detailsResponse = await StudentsClient.GetStudentDetailsAsync(studentId);
+
+        // 3. Assert
+        detailsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        detailsResponse.Content.Should().NotBeNull();
+        var details = detailsResponse.Content!;
+
+        details.Name.Should().Be(registerRequest.StudentName);
+        details.StudentId.Should().Be(studentId);
+        details.Status.Should().Be("PENDING"); // maps from Submitted/UnderReview to PENDING
+        details.JoinDate.Should().NotBeNullOrWhiteSpace();
+        
+        details.PersonalInformation.Should().NotBeNull();
+        details.PersonalInformation.DateOfBirth.Date.Should().Be(registerRequest.StudentDob.Date);
+        details.PersonalInformation.Gender.Should().Match(g => g == "Male" || g == "Female");
+        details.PersonalInformation.Address.Should().Contain("Oakwood Avenue");
+        details.PersonalInformation.MedicalNotes.Should().Be("No known allergies. Up-to-date vaccinations.");
+
+        details.AcademicStanding.Should().NotBeNull();
+        details.AcademicStanding.CurrentGrade.Should().StartWith(registerRequest.StudentGrade);
+        details.AcademicStanding.AcademicYear.Should().NotBeNullOrWhiteSpace();
+        details.AcademicStanding.SubjectPerformance.Should().NotBeEmpty();
+
+        details.ParentalContact.Should().NotBeNull();
+        details.ParentalContact.GuardianName.Should().Be(registerRequest.ParentName);
+        details.ParentalContact.Relationship.Should().Be(registerRequest.ParentRelation);
+        details.ParentalContact.PhoneNumber.Should().Be(registerRequest.ParentPhone);
+        details.ParentalContact.Email.Should().Be(registerRequest.ParentEmail);
+
+        details.EnrollmentHistory.Should().NotBeEmpty();
+        var historyEntry = details.EnrollmentHistory.First();
+        historyEntry.Grade.Should().Contain(registerRequest.StudentGrade);
+        historyEntry.Status.Should().Be("Registration request submitted, pending review.");
+    }
+
+    [Theory]
+    [InlineData("STU-202")]
+    [InlineData("STU-2024")]
+    [InlineData("STU-2024-")]
+    [InlineData("STU-2024-ABC")]
+    [InlineData("STUDENT-2024-1234")]
+    public async Task StudentsController_GetStudentDetails_ReturnsBadRequest_WhenStudentIdInvalid(string invalidStudentId)
+    {
+        // Act
+        var response = await StudentsClient.GetStudentDetailsAsync(invalidStudentId);
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.Error.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task StudentsController_GetStudentDetails_ReturnsNotFound_WhenStudentIdNotFound()
+    {
+        // Act
+        var response = await StudentsClient.GetStudentDetailsAsync("STU-2024-9999");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        response.Error.Should().NotBeNull();
+    }
 }

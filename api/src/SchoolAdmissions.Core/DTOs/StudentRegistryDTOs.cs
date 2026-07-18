@@ -73,3 +73,72 @@ public sealed class StudentRecord
     /// <example>Active</example>
     public required string Status { get; set; }
 }
+
+/// <summary>
+/// Detailed student information.
+/// </summary>
+public sealed class StudentDetails
+{
+    public required string Name { get; set; }
+    public required string StudentId { get; set; }
+    public string? ProfileImage { get; set; }
+    public required string Status { get; set; }
+    public required string JoinDate { get; set; }
+    public required PersonalInformation PersonalInformation { get; set; }
+    public required AcademicStanding AcademicStanding { get; set; }
+    public required ParentalContact ParentalContact { get; set; }
+    public required List<EnrollmentHistoryEntry> EnrollmentHistory { get; set; } = [];
+}
+
+/// <summary>
+/// Student's personal information.
+/// </summary>
+public sealed class PersonalInformation
+{
+    public required DateTime DateOfBirth { get; set; }
+    public required string Gender { get; set; }
+    public required string Address { get; set; }
+    public string? MedicalNotes { get; set; }
+}
+
+/// <summary>
+/// Student's academic standing.
+/// </summary>
+public sealed class AcademicStanding
+{
+    public required string CurrentGrade { get; set; }
+    public required string AcademicYear { get; set; }
+    public required List<SubjectPerformance> SubjectPerformance { get; set; } = [];
+}
+
+/// <summary>
+/// Subject performance details.
+/// </summary>
+public sealed class SubjectPerformance
+{
+    public required string Subject { get; set; }
+    public required float Percentage { get; set; }
+}
+
+/// <summary>
+/// Parental contact details.
+/// </summary>
+public sealed class ParentalContact
+{
+    public required string GuardianName { get; set; }
+    public required string Relationship { get; set; }
+    public required string PhoneNumber { get; set; }
+    public required string Email { get; set; }
+    public string? ProfileImage { get; set; }
+}
+
+/// <summary>
+/// Entry in the student's enrollment history.
+/// </summary>
+public sealed class EnrollmentHistoryEntry
+{
+    public required string Grade { get; set; }
+    public required string DateRange { get; set; }
+    public required string Status { get; set; }
+    public string? Notes { get; set; }
+}

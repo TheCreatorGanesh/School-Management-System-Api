@@ -14,4 +14,9 @@ public interface IStudentsApiClient
         [Query] string? status = null,
         [Query] string? search = null,
         CancellationToken cancellationToken = default);
+
+    [Get("/api/v1/students/{studentId}")]
+    Task<ApiResponse<StudentDetails>> GetStudentDetailsAsync(
+        string studentId,
+        CancellationToken cancellationToken = default);
 }
