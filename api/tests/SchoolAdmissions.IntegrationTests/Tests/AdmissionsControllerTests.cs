@@ -1,7 +1,7 @@
 using System.Net;
 using FluentAssertions;
-using SchoolAdmissions.Core.DTOs.Admission;
 using SchoolAdmissions.IntegrationTests.Fixtures;
+using SchoolAdmissions.IntegrationTests.TestData;
 using Xunit;
 
 namespace SchoolAdmissions.IntegrationTests.Tests;
@@ -12,20 +12,7 @@ public sealed class AdmissionsControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task AdmissionsController_RegisterStudent_WithValidToken_CreatesPendingRegistrationAndNotification()
     {
-        var request = new StudentRegistrationRequest
-        {
-            StudentName = "Timothy Vance Jr",
-            StudentDob = DateTime.UtcNow.AddYears(-11),
-            StudentGender = "Male",
-            StudentGrade = "11",
-            ParentName = "Timothy Vance Sr",
-            ParentRelation = "Father",
-            ParentPhone = "+1 (555) 123-4567",
-            ParentEmail = "timothy.vance@gmail.com",
-            PrevSchool = "Central Middle School",
-            PrevGpa = 3.9f,
-            PrevYear = "2026-2027"
-        };
+        var request = TestRequestFakers.StudentRegistration();
 
         var response = await AdmissionsClient.RegisterStudentAsync(request);
 
@@ -36,6 +23,6 @@ public sealed class AdmissionsControllerTests(RunningApiFixture fixture)
 
         var notificationsResponse = await NotificationsClient.GetNotificationsAsync();
         notificationsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-        notificationsResponse.Content!.Any(n => n.Message.Contains("Timothy Vance Jr")).Should().BeTrue();
+        notificationsResponse.Content!.Any(n => n.Message.Contains(request.StudentName)).Should().BeTrue();
     }
 }
