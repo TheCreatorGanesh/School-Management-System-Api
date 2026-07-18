@@ -1,7 +1,7 @@
 using System.Net;
 using FluentAssertions;
-using SchoolAdmissions.Core.DTOs;
 using SchoolAdmissions.IntegrationTests.Fixtures;
+using SchoolAdmissions.IntegrationTests.TestData;
 using Xunit;
 
 namespace SchoolAdmissions.IntegrationTests.Tests;
@@ -30,21 +30,14 @@ public sealed class ProfileControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task ProfileController_UpdateProfile_WithValidToken_UpdatesProfile()
     {
-        var updateRequest = new ProfileUpdateRequest
-        {
-            AdminName = "Dr. Elena Rodriguez-Smith",
-            AdminEmail = "e.rodriguez.smith@academic-high.edu",
-            AdminPhone = "#9999",
-            AdminDept = "West Wing, Floor 3 Office E-308",
-            AdminRole = "Department Lead"
-        };
+        var updateRequest = TestRequestFakers.ProfileUpdate();
 
         var response = await ProfileClient.UpdateProfileAsync(updateRequest);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         response.Content.Should().NotBeNull();
-        response.Content!.AdminName.Should().Be("Dr. Elena Rodriguez-Smith");
-        response.Content.AdminEmail.Should().Be("e.rodriguez.smith@academic-high.edu");
+        response.Content!.AdminName.Should().Be(updateRequest.AdminName);
+        response.Content.AdminEmail.Should().Be(updateRequest.AdminEmail!.ToLowerInvariant());
     }
 
     [Fact]
@@ -59,13 +52,7 @@ public sealed class ProfileControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task ProfileController_RequestClass_WithValidToken_CreatesPendingClassRequest()
     {
-        var request = new RequestClassAssignmentRequest
-        {
-            ClassName = "Algebra II",
-            Room = "Room 105",
-            ScheduleDays = "TTh",
-            ScheduleTime = "10:30 AM"
-        };
+        var request = TestRequestFakers.ClassAssignment();
 
         var response = await ProfileClient.RequestClassAsync(request);
 
@@ -75,6 +62,6 @@ public sealed class ProfileControllerTests(RunningApiFixture fixture)
         response.Content.RequestId.Should().NotBeEmpty();
 
         var classesResponse = await ProfileClient.GetClassesAsync();
-        classesResponse.Content!.Any(c => c.ClassName == "Algebra II").Should().BeTrue();
+        classesResponse.Content!.Any(c => c.ClassName == request.ClassName).Should().BeTrue();
     }
 }

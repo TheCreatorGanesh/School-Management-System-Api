@@ -1,7 +1,7 @@
 using System.Net;
 using FluentAssertions;
-using SchoolAdmissions.Core.DTOs;
 using SchoolAdmissions.IntegrationTests.Fixtures;
+using SchoolAdmissions.IntegrationTests.TestData;
 using Xunit;
 
 namespace SchoolAdmissions.IntegrationTests.Tests;
@@ -12,19 +12,7 @@ public sealed class FacultyControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task FacultyController_Onboard_WithValidToken_CreatesStaffProfileAndSearchable()
     {
-        var uniqueId = Guid.NewGuid().ToString("N")[..8];
-        var teacherName = $"Professor Sarah Connor {uniqueId}";
-
-        var request = new FacultyOnboardingRequest
-        {
-            TeacherName = teacherName,
-            TeacherEmail = $"sarah.connor.{uniqueId}@academic-high.edu",
-            TeacherRole = "PhD in Education",
-            TeacherDept = "STEM Division",
-            ContactNumber = "+1 (555) 987-6543",
-            ProfessionalBio = "Highly focused teacher.",
-            PhotoUrl = "https://example.com/sarah.jpg"
-        };
+        var request = TestRequestFakers.FacultyOnboarding();
 
         var response = await FacultyClient.OnboardAsync(request);
 
@@ -33,8 +21,8 @@ public sealed class FacultyControllerTests(RunningApiFixture fixture)
         response.Content!.StaffId.Should().NotBeNullOrWhiteSpace();
         response.Content.OnboardingStatus.Should().Be("Active");
 
-        var searchResponse = await SearchClient.SearchAsync(teacherName);
+        var searchResponse = await SearchClient.SearchAsync(request.TeacherName);
         searchResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-        searchResponse.Content!.Teachers.Any(t => t.TeacherName == teacherName).Should().BeTrue();
+        searchResponse.Content!.Teachers.Any(t => t.TeacherName == request.TeacherName).Should().BeTrue();
     }
 }

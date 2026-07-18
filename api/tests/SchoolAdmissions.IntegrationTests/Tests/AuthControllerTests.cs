@@ -1,7 +1,7 @@
 using System.Net;
 using FluentAssertions;
-using SchoolAdmissions.Core.DTOs;
 using SchoolAdmissions.IntegrationTests.Fixtures;
+using SchoolAdmissions.IntegrationTests.TestData;
 using Xunit;
 
 namespace SchoolAdmissions.IntegrationTests.Tests;
@@ -12,26 +12,20 @@ public sealed class AuthControllerTests(RunningApiFixture fixture)
     [Fact]
     public async Task AuthController_Login_WithValidCredentials_ReturnsTokenAndProfile()
     {
-        var response = await AuthClient.LoginAsync(new LoginRequest
-        {
-            StaffId = "erodriguez_staff",
-            Password = "securePassword123"
-        });
+        var request = TestRequestFakers.SeededStaffLogin();
+
+        var response = await AuthClient.LoginAsync(request);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         response.Content.Should().NotBeNull();
         response.Content!.Token.Should().NotBeNullOrWhiteSpace();
-        response.Content.User.Username.Should().Be("erodriguez_staff");
+        response.Content.User.Username.Should().Be(request.StaffId);
     }
 
     [Fact]
     public async Task AuthController_Login_WithInvalidCredentials_Returns401()
     {
-        var response = await AuthClient.LoginAsync(new LoginRequest
-        {
-            StaffId = "erodriguez_staff",
-            Password = "wrongPassword"
-        });
+        var response = await AuthClient.LoginAsync(TestRequestFakers.InvalidLogin());
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }

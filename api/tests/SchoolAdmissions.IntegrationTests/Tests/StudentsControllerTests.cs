@@ -1,10 +1,9 @@
-using System;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using FluentAssertions;
-using SchoolAdmissions.Core.DTOs.Admission;
 using SchoolAdmissions.IntegrationTests.Fixtures;
+using SchoolAdmissions.IntegrationTests.TestData;
 using Xunit;
 
 namespace SchoolAdmissions.IntegrationTests.Tests;
@@ -16,21 +15,7 @@ public sealed class StudentsControllerTests(RunningApiFixture fixture)
     public async Task StudentsController_GetStudents_ReturnsPaginatedAndSearchableList()
     {
         // 1. Arrange - register a unique student to ensure we have a record to search for
-        var uniqueName = $"TestStudent_{Guid.NewGuid().ToString()[..8]}";
-        var registerRequest = new StudentRegistrationRequest
-        {
-            StudentName = uniqueName,
-            StudentDob = DateTime.UtcNow.AddYears(-10),
-            StudentGender = "Female",
-            StudentGrade = "9",
-            ParentName = "Test Parent",
-            ParentRelation = "Mother",
-            ParentPhone = "+1 (555) 999-8888",
-            ParentEmail = "test.parent@example.com",
-            PrevSchool = "Test Middle School",
-            PrevGpa = 3.5f,
-            PrevYear = "2026-2027"
-        };
+        var registerRequest = TestRequestFakers.StudentRegistration();
 
         var registerResponse = await AdmissionsClient.RegisterStudentAsync(registerRequest);
         registerResponse.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -49,13 +34,13 @@ public sealed class StudentsControllerTests(RunningApiFixture fixture)
         registryResponse.Content.TotalPages.Should().BeGreaterThan(0);
 
         // 3. Act - Search for the registered student by name
-        var searchNameResponse = await StudentsClient.GetStudentsAsync(search: uniqueName);
+        var searchNameResponse = await StudentsClient.GetStudentsAsync(search: registerRequest.StudentName);
         searchNameResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-        searchNameResponse.Content!.Students.Should().ContainSingle(s => s.Name == uniqueName);
+        searchNameResponse.Content!.Students.Should().ContainSingle(s => s.Name == registerRequest.StudentName);
 
         var foundStudent = searchNameResponse.Content.Students.First();
         foundStudent.Status.Should().Be("Pending"); // Submitted/UnderReview maps to Pending
-        foundStudent.GradeClass.Should().StartWith("Grade 9-");
+        foundStudent.GradeClass.Should().StartWith($"Grade {registerRequest.StudentGrade}-");
         foundStudent.StudentId.Should().NotBeNullOrWhiteSpace();
 
         // 4. Act - Search by the deterministic Student ID we received from registration
@@ -66,11 +51,11 @@ public sealed class StudentsControllerTests(RunningApiFixture fixture)
             // Let's also verify that we can filter by Pending status.
             var statusFilterResponse = await StudentsClient.GetStudentsAsync(status: "Pending");
             statusFilterResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-            statusFilterResponse.Content!.Students.Should().Contain(s => s.Name == uniqueName);
+            statusFilterResponse.Content!.Students.Should().Contain(s => s.Name == registerRequest.StudentName);
 
             var activeFilterResponse = await StudentsClient.GetStudentsAsync(status: "Active");
             activeFilterResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-            activeFilterResponse.Content!.Students.Should().NotContain(s => s.Name == uniqueName);
+            activeFilterResponse.Content!.Students.Should().NotContain(s => s.Name == registerRequest.StudentName);
         }
     }
 }
