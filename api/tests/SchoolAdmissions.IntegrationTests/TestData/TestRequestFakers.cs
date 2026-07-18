@@ -15,7 +15,7 @@ internal static class TestRequestFakers
     public static StudentRegistrationRequest StudentRegistration()
     {
         return new Faker<StudentRegistrationRequest>()
-            .RuleFor(r => r.StudentName, f => $"{f.Name.FirstName()} {f.Name.LastName()} {f.Random.Guid():N}")
+            .RuleFor(r => r.StudentName, f => $"{f.Name.FirstName()} {f.Name.LastName()}")
             .RuleFor(r => r.StudentDob, f => DateTime.UtcNow.AddYears(-f.Random.Int(5, 17)).AddDays(-f.Random.Int(0, 364)))
             .RuleFor(r => r.StudentGender, f => f.PickRandom(StudentGenders))
             .RuleFor(r => r.StudentGrade, f => f.Random.Int(1, 12).ToString())
