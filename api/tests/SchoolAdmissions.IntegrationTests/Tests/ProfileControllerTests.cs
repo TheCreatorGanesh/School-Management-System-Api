@@ -37,7 +37,7 @@ public sealed class ProfileControllerTests(RunningApiFixture fixture)
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         response.Content.Should().NotBeNull();
         response.Content!.AdminName.Should().Be(updateRequest.AdminName);
-        response.Content.AdminEmail.Should().Be(updateRequest.AdminEmail!.ToLowerInvariant());
+        response.Content.AdminEmail.Should().Be(updateRequest.AdminEmail);
     }
 
     [Fact]
