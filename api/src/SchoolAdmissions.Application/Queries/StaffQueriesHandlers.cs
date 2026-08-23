@@ -18,11 +18,12 @@ public sealed class GetStaffProfileQueryHandler
         CancellationToken cancellationToken)
     {
         var val = query.UsernameOrId.ToLowerInvariant();
+        var prefix = val.Contains('@') ? val.Split('@')[0] : val;
         var rows = await _connection.QueryAsync<StaffReadModel>(
             default,
             cancellationToken,
-            "SELECT * FROM staff WHERE LOWER(username) = @Val OR LOWER(employeeid) = @Val LIMIT 1",
-            new { Val = val });
+            "SELECT * FROM staff WHERE LOWER(username) = @Val OR LOWER(employeeid) = @Val OR LOWER(adminemail) = @Val OR LOWER(username) = @Prefix LIMIT 1",
+            new { Val = val, Prefix = prefix });
 
         return rows.FirstOrDefault();
     }
