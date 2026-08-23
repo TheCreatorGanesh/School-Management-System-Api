@@ -22,12 +22,12 @@ public sealed class SeedingService(
         try
         {
             var existingStaff = await queryProcessor.ProcessAsync(
-                new GetStaffProfileQuery("erodriguez_staff"),
+                new GetStaffProfileQuery("theonenftminter"),
                 cancellationToken);
 
             if (existingStaff == null)
             {
-                logger.LogInformation("[SeedingService] Seeding default staff erodriguez_staff...");
+                logger.LogInformation("[SeedingService] Seeding default staff theonenftminter...");
 
                 var staffId = StaffId.New;
                 var passwordHash = PasswordHasher.HashPassword("securePassword123");
@@ -35,10 +35,10 @@ public sealed class SeedingService(
                 var createCommand = new CreateStaffCommand(
                     staffId,
                     employeeId: "EDU-2024-0082",
-                    username: "erodriguez_staff",
+                    username: "theonenftminter",
                     passwordHash: passwordHash,
                     adminName: "Dr. Elena Rodriguez",
-                    adminEmail: "e.rodriguez@academic-high.edu",
+                    adminEmail: "theonenftminter@gmail.com",
                     adminRole: "Senior Mathematics Faculty & Department Lead",
                     adminPhone: "#1145",
                     adminDept: "East Wing, Floor 3 Office E-308",
@@ -54,7 +54,7 @@ public sealed class SeedingService(
 
                 // Seed default class assignment
                 logger.LogInformation("[SeedingService] Seeding default class assignment...");
-                var classId = ClassAssignmentId.With("c9f64db2-df57-41ec-b873-6c70b809a76d");
+                var classId = ClassAssignmentId.With("classassignment-c9f64db2-df57-41ec-b873-6c70b809a76d");
                 var assignClassCommand = new CreateClassAssignmentCommand(
                     classId,
                     employeeId: "EDU-2024-0082",
@@ -68,7 +68,7 @@ public sealed class SeedingService(
 
                 // Seed default notification
                 logger.LogInformation("[SeedingService] Seeding default notification...");
-                var notificationId = NotificationId.With("4a2d36fa-6b8c-4f1e-9cfd-128da40eef92");
+                var notificationId = NotificationId.With("notification-4a2d36fa-6b8c-4f1e-9cfd-128da40eef92");
                 var createNotificationCommand = new CreateNotificationCommand(
                     notificationId,
                     employeeId: "EDU-2024-0082",
