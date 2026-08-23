@@ -121,6 +121,12 @@ public sealed class UserProfile
     /// </summary>
     /// <example>192.168.1.5</example>
     public string? LastLoginIp { get; set; }
+
+    /// <summary>
+    /// Indicates whether the user must reset their password on first login.
+    /// </summary>
+    /// <example>false</example>
+    public bool MustResetPassword { get; set; }
 }
 
 /// <summary>
@@ -146,4 +152,25 @@ public sealed class FirebaseLoginRequest
     /// <example>eyJhbGciOiJSUzI1NiIsImtpZCI6...</example>
     [Required]
     public required string IdToken { get; set; }
+}
+
+/// <summary>
+/// Data transfer object representing a request to change the account password.
+/// </summary>
+public sealed class ChangePasswordRequest
+{
+    /// <summary>
+    /// The user's current password.
+    /// </summary>
+    /// <example>securePassword123</example>
+    [Required]
+    public required string CurrentPassword { get; set; }
+
+    /// <summary>
+    /// The new password to set for the user's account.
+    /// </summary>
+    /// <example>newSecurePassword123</example>
+    [Required]
+    [MinLength(6)]
+    public required string NewPassword { get; set; }
 }

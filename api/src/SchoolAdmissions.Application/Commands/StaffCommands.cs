@@ -71,3 +71,14 @@ public sealed class UpdateStaffNotificationsCommand(
     public bool SystemMessages { get; } = systemMessages;
     public bool WeeklySummary { get; } = weeklySummary;
 }
+
+public sealed class ChangePasswordCommand(
+    StaffId aggregateId,
+    string passwordHash,
+    string lastPasswordReset
+) : Command<StaffAggregate, StaffId>(aggregateId)
+{
+    public string PasswordHash { get; } = passwordHash;
+    public string LastPasswordReset { get; } = lastPasswordReset;
+}
+

@@ -37,3 +37,9 @@ public sealed record StaffNotificationsUpdated(
     bool SystemMessages,
     bool WeeklySummary
 ) : IAggregateEvent<StaffAggregate, StaffId>;
+
+public sealed record StaffPasswordChanged(
+    string PasswordHash,
+    string LastPasswordReset
+) : IAggregateEvent<StaffAggregate, StaffId>;
+

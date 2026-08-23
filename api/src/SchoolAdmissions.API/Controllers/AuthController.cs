@@ -1,14 +1,17 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using EventFlow;
 using EventFlow.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
+using SchoolAdmissions.Application.Commands;
 using SchoolAdmissions.Application.Queries;
 using SchoolAdmissions.Core.DTOs;
+using SchoolAdmissions.Core.Identities;
 using SchoolAdmissions.Core.Utilities;
 
 namespace SchoolAdmissions.API.Controllers;
@@ -20,6 +23,7 @@ namespace SchoolAdmissions.API.Controllers;
 [Route("api/v1/auth")]
 [Produces("application/json")]
 public sealed class AuthController(
+    ICommandBus commandBus,
     IQueryProcessor queryProcessor,
     IConfiguration configuration,
     ILogger<AuthController> logger
@@ -101,7 +105,8 @@ public sealed class AuthController(
                 LastPasswordReset = staff.LastPasswordReset,
                 TwoFactorEnabled = staff.TwoFactorEnabled,
                 LastLogin = staff.LastLogin ?? DateTimeOffset.UtcNow,
-                LastLoginIp = staff.LastLoginIp ?? HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1"
+                LastLoginIp = staff.LastLoginIp ?? HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1",
+                MustResetPassword = staff.MustResetPassword
             }
         });
     }
@@ -243,9 +248,65 @@ public sealed class AuthController(
                 LastPasswordReset = staff.LastPasswordReset,
                 TwoFactorEnabled = staff.TwoFactorEnabled,
                 LastLogin = staff.LastLogin ?? DateTimeOffset.UtcNow,
-                LastLoginIp = staff.LastLoginIp ?? HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1"
+                LastLoginIp = staff.LastLoginIp ?? HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1",
+                MustResetPassword = staff.MustResetPassword
             }
         });
+    }
+
+    /// <summary>
+    /// Updates the password of the currently authenticated staff member.
+    /// </summary>
+    /// <param name="request">The change password request containing current and new password.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="200">Password successfully updated.</response>
+    /// <response code="400">Invalid password parameters or incorrect current password.</response>
+    /// <response code="401">Unauthorized.</response>
+    [Authorize]
+    [HttpPost("change-password")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        var username = User.Identity?.Name ?? throw new InvalidOperationException("User identity not found.");
+        logger.LogInformation("Password change request received for user: {Username}", username);
+
+        var staff = await queryProcessor.ProcessAsync(
+            new GetStaffProfileQuery(username),
+            cancellationToken);
+
+        if (staff == null)
+        {
+            return NotFound(new ErrorResponse
+            {
+                Error = "Not Found",
+                Detail = "Staff profile not found.",
+                TraceId = HttpContext.TraceIdentifier
+            });
+        }
+
+        if (!PasswordHasher.VerifyPassword(staff.PasswordHash, request.CurrentPassword))
+        {
+            logger.LogWarning("Incorrect current password provided for user: {Username}", username);
+            return BadRequest(new ErrorResponse
+            {
+                Error = "Bad Request",
+                Detail = "Current password is incorrect.",
+                TraceId = HttpContext.TraceIdentifier
+            });
+        }
+
+        var newPasswordHash = PasswordHasher.HashPassword(request.NewPassword);
+        var staffId = new StaffId(staff.AggregateId);
+        var today = DateTimeOffset.UtcNow.ToString("MMM dd, yyyy");
+
+        await commandBus.PublishAsync(
+            new ChangePasswordCommand(staffId, newPasswordHash, today),
+            cancellationToken);
+
+        logger.LogInformation("Password successfully updated for user: {Username}", username);
+        return Ok(new { Message = "Password changed successfully." });
     }
 
     private async Task<ClaimsPrincipal?> ValidateFirebaseTokenAsync(string idToken, string projectId, bool bypassSignatureValidation, CancellationToken cancellationToken)

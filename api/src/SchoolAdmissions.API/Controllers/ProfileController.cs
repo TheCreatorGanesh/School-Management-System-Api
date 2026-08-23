@@ -69,7 +69,8 @@ public sealed class ProfileController(
             LastPasswordReset = staff.LastPasswordReset,
             TwoFactorEnabled = staff.TwoFactorEnabled,
             LastLogin = staff.LastLogin ?? DateTimeOffset.UtcNow,
-            LastLoginIp = staff.LastLoginIp ?? "127.0.0.1"
+            LastLoginIp = staff.LastLoginIp ?? "127.0.0.1",
+            MustResetPassword = staff.MustResetPassword
         });
     }
 
@@ -131,7 +132,8 @@ public sealed class ProfileController(
             LastPasswordReset = updatedStaff.LastPasswordReset,
             TwoFactorEnabled = updatedStaff.TwoFactorEnabled,
             LastLogin = updatedStaff.LastLogin ?? DateTimeOffset.UtcNow,
-            LastLoginIp = updatedStaff.LastLoginIp ?? "127.0.0.1"
+            LastLoginIp = updatedStaff.LastLoginIp ?? "127.0.0.1",
+            MustResetPassword = updatedStaff.MustResetPassword
         });
     }
 

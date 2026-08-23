@@ -14,7 +14,8 @@ public sealed class StaffReadModel
       IReadModel,
       IAmReadModelFor<StaffAggregate, StaffId, StaffCreated>,
       IAmReadModelFor<StaffAggregate, StaffId, StaffProfileUpdated>,
-      IAmReadModelFor<StaffAggregate, StaffId, StaffNotificationsUpdated>
+      IAmReadModelFor<StaffAggregate, StaffId, StaffNotificationsUpdated>,
+      IAmReadModelFor<StaffAggregate, StaffId, StaffPasswordChanged>
 {
     public string EmployeeId { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;
@@ -28,6 +29,8 @@ public sealed class StaffReadModel
     public DateTime? LastLogin { get; set; }
     public string? LastLoginIp { get; set; }
     public string PasswordHash { get; set; } = string.Empty;
+    public bool MustResetPassword { get; set; } = true;
+
     public bool EmailAlerts { get; set; }
     public bool SystemMessages { get; set; }
     public bool WeeklySummary { get; set; }
@@ -54,6 +57,7 @@ public sealed class StaffReadModel
         AdminDept = e.AdminDept;
         TwoFactorEnabled = e.TwoFactorEnabled;
         LastPasswordReset = e.LastPasswordReset;
+        MustResetPassword = true;
         EmailAlerts = e.EmailAlerts;
         SystemMessages = e.SystemMessages;
         WeeklySummary = e.WeeklySummary;
@@ -84,4 +88,15 @@ public sealed class StaffReadModel
         SystemMessages = e.SystemMessages;
         WeeklySummary = e.WeeklySummary;
     }
+
+    public void Apply(
+        IReadModelContext context,
+        IDomainEvent<StaffAggregate, StaffId, StaffPasswordChanged> domainEvent)
+    {
+        var e = domainEvent.AggregateEvent;
+        PasswordHash = e.PasswordHash;
+        LastPasswordReset = e.LastPasswordReset;
+        MustResetPassword = false;
+    }
 }
+

@@ -71,3 +71,20 @@ public sealed class UpdateStaffNotificationsCommandHandler
         return Task.CompletedTask;
     }
 }
+
+public sealed class ChangePasswordCommandHandler
+    : CommandHandler<StaffAggregate, StaffId, ChangePasswordCommand>
+{
+    public override Task ExecuteAsync(
+        StaffAggregate aggregate,
+        ChangePasswordCommand command,
+        CancellationToken cancellationToken)
+    {
+        aggregate.ChangePassword(
+            command.PasswordHash,
+            command.LastPasswordReset
+        );
+        return Task.CompletedTask;
+    }
+}
+

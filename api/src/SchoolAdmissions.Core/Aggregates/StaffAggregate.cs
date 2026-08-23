@@ -8,7 +8,8 @@ public sealed class StaffAggregate
     : AggregateRoot<StaffAggregate, StaffId>,
       IEmit<StaffCreated>,
       IEmit<StaffProfileUpdated>,
-      IEmit<StaffNotificationsUpdated>
+      IEmit<StaffNotificationsUpdated>,
+      IEmit<StaffPasswordChanged>
 {
     private string? _employeeId;
     private string? _username;
@@ -20,6 +21,8 @@ public sealed class StaffAggregate
     private string? _adminDept;
     private bool _twoFactorEnabled;
     private string? _lastPasswordReset;
+    private bool _mustResetPassword = true;
+
     private bool _emailAlerts;
     private bool _systemMessages;
     private bool _weeklySummary;
@@ -154,4 +157,23 @@ public sealed class StaffAggregate
         _systemMessages = e.SystemMessages;
         _weeklySummary = e.WeeklySummary;
     }
+
+    public void ChangePassword(string passwordHash, string lastPasswordReset)
+    {
+        if (!_isCreated)
+            throw new InvalidOperationException($"Staff member '{Id.Value}' has not been created yet.");
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(passwordHash, nameof(passwordHash));
+        ArgumentException.ThrowIfNullOrWhiteSpace(lastPasswordReset, nameof(lastPasswordReset));
+
+        Emit(new StaffPasswordChanged(passwordHash, lastPasswordReset));
+    }
+
+    public void Apply(StaffPasswordChanged e)
+    {
+        _passwordHash = e.PasswordHash;
+        _lastPasswordReset = e.LastPasswordReset;
+        _mustResetPassword = false;
+    }
 }
+
