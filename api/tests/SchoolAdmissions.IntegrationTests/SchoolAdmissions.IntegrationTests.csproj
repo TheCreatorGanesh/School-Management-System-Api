@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="appsettings.Development.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.Development.json')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SchoolAdmissions.Core\SchoolAdmissions.Core.csproj" />
+    <ProjectReference Include="..\..\src\SchoolAdmissions.Application\SchoolAdmissions.Application.csproj" />
+    <ProjectReference Include="..\..\src\SchoolAdmissions.Infrastructure\SchoolAdmissions.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\SchoolAdmissions.API\SchoolAdmissions.API.csproj" />
+  </ItemGroup>
+
+</Project>

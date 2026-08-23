@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "IntegrationTests": {
+      "commandName": "Executable",
+      "executablePath": "dotnet",
+      "commandLineArgs": "test",
+      "environmentVariables": {
+        "SCHOOL_ADMISSIONS_API_URL": "http://localhost:8080"
+      }
+    }
+  }
+}

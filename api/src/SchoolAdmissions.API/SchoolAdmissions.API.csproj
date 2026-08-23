@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Update="Controllers/AdmissionsController.AddGuardian.cs" DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.GetAdmission.cs" DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.SubmitAdmission.cs" DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.ApproveAdmission.cs" DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.RejectAdmission.cs" DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.StartAdmission.cs" DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.StartReview.cs" DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.GetAllAdmissions.cs" DependentUpon="AdmissionsController.cs" />
+    <Compile Update="Controllers/AdmissionsController.Register.cs" DependentUpon="AdmissionsController.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="EventFlow.AspNetCore" Version="0.85.5" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.9" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.2" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.4.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SchoolAdmissions.Core\SchoolAdmissions.Core.csproj" />
+    <ProjectReference Include="..\SchoolAdmissions.Application\SchoolAdmissions.Application.csproj" />
+    <ProjectReference Include="..\SchoolAdmissions.Infrastructure\SchoolAdmissions.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn> <!-- Prevents missing comment warnings -->
+  </PropertyGroup>
+
+</Project>

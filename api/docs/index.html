@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Admissions System - Architecture Docs</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Mermaid JS -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' }
+        });
+    </script>
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --sidebar-bg: #1e293b;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --font-title: 'Outfit', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar styling */
+        aside {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #fff;
+            font-family: var(--font-title);
+        }
+
+        .logo-text {
+            font-family: var(--font-title);
+            font-size: 1.25rem;
+            font-weight: 600;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        nav a.active {
+            border-left: 3px solid var(--accent-primary);
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Main content layout */
+        main {
+            margin-left: 280px;
+            flex: 1;
+            padding: 3rem 4rem;
+            max-width: 1200px;
+        }
+
+        header {
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-family: var(--font-title);
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        section {
+            margin-bottom: 4rem;
+            scroll-margin-top: 2rem;
+        }
+
+        h2 {
+            font-family: var(--font-title);
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(to bottom, var(--accent-primary), var(--accent-secondary));
+            border-radius: 2px;
+        }
+
+        .desc-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        /* Diagram container card */
+        .diagram-card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: auto;
+        }
+
+        .mermaid {
+            width: 100%;
+            background: transparent !important;
+        }
+
+        /* Grid info cards */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .info-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .info-card h3 {
+            font-family: var(--font-title);
+            font-size: 1.15rem;
+            margin-bottom: 0.75rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-card h3::before {
+            content: '●';
+            color: var(--accent-primary);
+            font-size: 0.8rem;
+        }
+
+        .info-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            aside {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding: 1.5rem;
+            }
+            main {
+                margin-left: 0;
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo-container">
+            <div class="logo-icon">S</div>
+            <div class="logo-text">School Admissions</div>
+        </div>
+        <nav>
+            <a href="#pipeline" class="active" onclick="setActive(this)">CQRS Control Pipeline</a>
+            <a href="#lifecycle" onclick="setActive(this)">Lifecycle & Transitions</a>
+            <a href="#components" onclick="setActive(this)">Core Components</a>
+        </nav>
+    </aside>
+
+    <main>
+        <header>
+            <h1>System Architecture & Flow Diagrams</h1>
+            <p>Interactive visualization of the EventFlow CQRS pipeline and Admission Domain state-machine.</p>
+        </header>
+
+        <!-- Section 1: CQRS Pipeline -->
+        <section id="pipeline">
+            <h2>CQRS & Event Sourcing Control Pipeline</h2>
+            <p class="desc-text">
+                This diagram illustrates the separation of read and write concerns (CQRS) using EventFlow. 
+                Command operations flow through command handlers to modify aggregate states, emitting domain events that populate the read store. 
+                Query operations read directly from flattened projected read models.
+            </p>
+            <div class="diagram-card">
+                <pre class="mermaid">
+graph TD
+    %% Styling Classes
+    classDef api fill:#4a154b,stroke:#fff,stroke-width:1px,color:#fff;
+    classDef app fill:#1f6feb,stroke:#fff,stroke-width:1px,color:#fff;
+    classDef core fill:#d97706,stroke:#fff,stroke-width:1px,color:#fff;
+    classDef infra fill:#059669,stroke:#fff,stroke-width:1px,color:#fff;
+    classDef db fill:#374151,stroke:#fff,stroke-width:1px,color:#fff;
+
+    subgraph API [API Layer]
+        Controller[AdmissionsController]:::api
+    end
+
+    subgraph Application [Application Layer]
+        Bus[ICommandBus / IQueryProcessor]:::app
+        Handlers[Command/Query Handlers]:::app
+        ReadModel[AdmissionReadModel]:::app
+    end
+
+    subgraph Core [Core Domain Layer]
+        Aggregate[AdmissionAggregateRoot]:::core
+        Events[Domain Events]:::core
+    end
+
+    subgraph Infrastructure [Infrastructure Layer]
+        EF[EventFlow Config]:::infra
+        DB[(PostgreSQL Store)]:::db
+    end
+
+    %% Flow of Writes (Commands)
+    Controller -- "1. Dispatch Command" --> Bus
+    Bus -- "2. Route" --> Handlers
+    Handlers -- "3. Load & Invoke" --> Aggregate
+    Aggregate -- "4. Enforce Invariants & Emit" --> Events
+    Events -- "5. Save Events" --> DB
+    DB -- "6. Project Events Async/Sync" --> ReadModel
+    ReadModel -- "7. Update Table" --> DB
+
+    %% Flow of Reads (Queries)
+    Controller -- "Query Read Model" --> Bus
+    Bus -- "Resolve Query" --> ReadModel
+    ReadModel -- "Query Database" --> DB
+                </pre>
+            </div>
+        </section>
+
+        <!-- Section 2: Lifecycle -->
+        <section id="lifecycle">
+            <h2>Admission Application Lifecycle</h2>
+            <p class="desc-text">
+                The lifecycle of a school admission application follows a strict set of transitions enforced by the domain rules in the <code>AdmissionAggregate</code>.
+            </p>
+            <div class="diagram-card">
+                <pre class="mermaid">
+stateDiagram-v2
+    [*] --> Draft : StartApplication()
+    note right of Draft
+        Emits: AdmissionApplicationStarted
+        Attributes: KidDetails, AcademicYear
+        Action: AddGuardian()
+    end note
+
+    Draft --> Submitted : SubmitApplication()
+    note right of Submitted
+        Emits: AdmissionApplicationSubmitted
+        Invariant: Requires >= 1 primary guardian
+    end note
+
+    Submitted --> UnderReview : StartReview(OfficerId)
+    note right of UnderReview
+        Emits: AdmissionApplicationUnderReview
+    end note
+
+    state review_decision <<choice>>
+    UnderReview --> review_decision
+
+    review_decision --> Approved : ApproveApplication(Remarks)
+    note right of Approved
+        Emits: AdmissionApplicationApproved
+        Terminal State
+    end note
+
+    review_decision --> Rejected : RejectApplication(RejectionReason)
+    note right of Rejected
+        Emits: AdmissionApplicationRejected
+        Terminal State
+    end note
+                </pre>
+            </div>
+        </section>
+
+        <!-- Section 3: Core Components -->
+        <section id="components">
+            <h2>Core Component Reference</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>API Controller</h3>
+                    <p>Handles incoming REST requests, maps payloads to command objects, dispatches commands using the command bus, and formats response DTOs.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Domain Aggregate</h3>
+                    <p>Encapsulates the state and enforces domain boundaries and validation constraints. It emits immutable domain events when invariants are satisfied.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Read Projections</h3>
+                    <p>Asynchronously processes domain events to update a queryable PostgreSQL database table, ensuring optimized read performance.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function setActive(elem) {
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            elem.classList.add('active');
+        }
+
+        // Auto-highlight nav based on scroll position
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('nav a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 150) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            if (current) {
+                navLinks.forEach(a => {
+                    a.classList.remove('active');
+                    if (a.getAttribute('href').slice(1) === current) {
+                        a.classList.add('active');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
