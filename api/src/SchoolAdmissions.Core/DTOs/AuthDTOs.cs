@@ -134,3 +134,16 @@ public sealed class LogoutResponse
     /// <example>Logged out successfully</example>
     public required string Message { get; set; }
 }
+
+/// <summary>
+/// Data transfer object representing a request to login using a Firebase OAuth identity token.
+/// </summary>
+public sealed class FirebaseLoginRequest
+{
+    /// <summary>
+    /// The Firebase ID token (JWT) retrieved after successful OAuth authentication.
+    /// </summary>
+    /// <example>eyJhbGciOiJSUzI1NiIsImtpZCI6...</example>
+    [Required]
+    public required string IdToken { get; set; }
+}

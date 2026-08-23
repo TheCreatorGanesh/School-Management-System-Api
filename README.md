@@ -211,7 +211,21 @@ If you want to run the API outside Docker but connect to the Docker PostgreSQL c
    dotnet run
    ```
 
-### Step 3: Explore Interactive Documentation
+### Step 3: Configure Firebase Authentication
+The API utilizes Firebase Authentication for identity validation. 
+
+1. **Local Development (Offline Mode)**: By default, `BypassSignatureValidation` is set to `true` in `appsettings.Development.json`. This allows running offline and using mock tokens (e.g. `mock-token-erodriguez_staff@academic-high.edu`) to simulate logins.
+2. **Production/Staging Configuration**:
+   * Set your real Firebase `ProjectId`.
+   * **Set `BypassSignatureValidation` to `false`** to enforce cryptographic signature checks against Google's public OIDC endpoints.
+   ```json
+   "Firebase": {
+     "ProjectId": "your-firebase-project-id",
+     "BypassSignatureValidation": false
+   }
+   ```
+
+### Step 4: Explore Interactive Documentation
 When running in `Development` mode, you can access the following API interactive environments:
 * **Scalar API Reference (Recommended):** `http://localhost:8080/scalar/v1` (with sleek dark-themed interactive playground)
 * **Swagger UI:** `http://localhost:8080/swagger`
