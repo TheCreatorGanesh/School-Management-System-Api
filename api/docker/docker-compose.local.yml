@@ -1,0 +1,32 @@
+services:
+  # PostgreSQL Database
+  school.management.system-postgres:
+    image: thecreatorganesh/school.management.system:postgres
+    build:
+      context: ..
+      dockerfile: infra/database/Dockerfile
+    container_name: postgress-schooladmissions-local
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-SchoolAdmissionDb}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - school.management.system-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - school.management.system-network
+    restart: unless-stopped
+
+volumes:
+  school.management.system-data:
+    driver: local
+
+networks:
+  school.management.system-network:
+    driver: bridge

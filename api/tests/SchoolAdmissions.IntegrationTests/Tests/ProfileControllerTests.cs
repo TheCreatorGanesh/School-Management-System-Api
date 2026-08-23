@@ -1,0 +1,67 @@
+using System.Net;
+using FluentAssertions;
+using SchoolAdmissions.IntegrationTests.Fixtures;
+using SchoolAdmissions.IntegrationTests.TestData;
+using Xunit;
+
+namespace SchoolAdmissions.IntegrationTests.Tests;
+
+public sealed class ProfileControllerTests(RunningApiFixture fixture)
+    : IntegrationTestBase(fixture)
+{
+    [Fact]
+    public async Task ProfileController_GetProfile_WithValidToken_ReturnsProfile()
+    {
+        var response = await ProfileClient.GetProfileAsync();
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content.Should().NotBeNull();
+        response.Content!.Username.Should().Be("erodriguez_staff");
+    }
+
+    [Fact]
+    public async Task ProfileController_GetProfile_WithoutToken_Returns401()
+    {
+        var response = await UnauthenticatedProfileClient.GetProfileAsync();
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task ProfileController_UpdateProfile_WithValidToken_UpdatesProfile()
+    {
+        var updateRequest = TestRequestFakers.ProfileUpdate();
+
+        var response = await ProfileClient.UpdateProfileAsync(updateRequest);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content.Should().NotBeNull();
+        response.Content!.AdminName.Should().Be(updateRequest.AdminName);
+        response.Content.AdminEmail.Should().Be(updateRequest.AdminEmail);
+    }
+
+    [Fact]
+    public async Task ProfileController_GetClasses_WithValidToken_ReturnsClasses()
+    {
+        var response = await ProfileClient.GetClassesAsync();
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task ProfileController_RequestClass_WithValidToken_CreatesPendingClassRequest()
+    {
+        var request = TestRequestFakers.ClassAssignment();
+
+        var response = await ProfileClient.RequestClassAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        response.Content.Should().NotBeNull();
+        response.Content!.Status.Should().Be("Pending");
+        response.Content.RequestId.Should().NotBeEmpty();
+
+        var classesResponse = await ProfileClient.GetClassesAsync();
+        classesResponse.Content!.Any(c => c.ClassName == request.ClassName).Should().BeTrue();
+    }
+}

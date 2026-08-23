@@ -1,0 +1,31 @@
+<Solution>
+  <Folder Name="/docker/">
+    <File Path="docker\.dockerignore" />
+    <File Path="docker\.env" />
+    <File Path="docker\.env.example" />
+    <File Path="docker\docker-compose.yml" />
+    <File Path="docker\docker-compose.local.yml" />
+    <File Path="docker\README.md" />
+  </Folder>
+
+  <Folder Name="/docs/">
+    <File Path="docs\index.html" />
+    <File Path="docs\architecture.md" />
+  </Folder>
+  <Folder Name="/infra/">
+    <File Path="infra\database\Dockerfile" />
+    <File Path="infra\database\init.sql" />
+  </Folder>
+
+  <Folder Name="/src/">
+    <Project Path="src/SchoolAdmissions.API/SchoolAdmissions.API.csproj" />
+    <Project Path="src/SchoolAdmissions.Application/SchoolAdmissions.Application.csproj" />
+    <Project Path="src/SchoolAdmissions.Infrastructure/SchoolAdmissions.Infrastructure.csproj" />
+    <Project Path="src\SchoolAdmissions.Core\SchoolAdmissions.Core.csproj" />
+  </Folder>
+
+  <Folder Name="/tests/">
+    <Project Path="tests/SchoolAdmissions.IntegrationTests/SchoolAdmissions.IntegrationTests.csproj" />
+    <Project Path="tests/SchoolAdmissions.UnitTests/SchoolAdmissions.UnitTests.csproj" />
+  </Folder>
+</Solution>

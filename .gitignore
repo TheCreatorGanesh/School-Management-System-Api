@@ -55,3 +55,12 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+.idea
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+.vscode/
+*.sln.DotSettings.user

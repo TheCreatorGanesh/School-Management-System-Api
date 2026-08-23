@@ -1,0 +1,52 @@
+services:
+  # PostgreSQL Database
+  school.management.system-postgres:
+    image: thecreatorganesh/school.management.system:postgres
+    build:
+      context: ..
+      dockerfile: infra/database/Dockerfile
+    container_name: school.management.system-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - school.management.system-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - school.management.system-network
+    restart: unless-stopped
+
+  # School Admissions API
+  school.management.system-api:
+    build:
+      context: ..
+      dockerfile: src/SchoolAdmissions.API/Dockerfile
+    container_name: school.management.system-api
+    image: thecreatorganesh/school.management.system:api-admission
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      ConnectionStrings__PostgreSQL: ${ConnectionStrings__PostgreSQL_Docker}
+      ASPNETCORE_URLS: ${ASPNETCORE_URLS}
+    ports:
+      - "${API_PORT}:8080"
+    depends_on:
+      school.management.system-postgres:
+        condition: service_healthy
+    networks:
+      - school.management.system-network
+    restart: unless-stopped
+
+volumes:
+  school.management.system-data:
+    driver: local
+
+networks:
+  school.management.system-network:
+    driver: bridge
