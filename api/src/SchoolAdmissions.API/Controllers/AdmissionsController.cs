@@ -46,13 +46,13 @@ public sealed partial class AdmissionsController(
     }
 
     private ErrorResponse DomainError(DomainException ex) => new ErrorResponse()
-        {
-            Error = "Domain Invariant Violation",
-            Detail = ex.Message,
-            TraceId = HttpContext.TraceIdentifier
-        };
+    {
+        Error = "Domain Invariant Violation",
+        Detail = ex.Message,
+        TraceId = HttpContext.TraceIdentifier
+    };
 
-    private ErrorResponse NotFoundError(string id) =>new ErrorResponse()
+    private ErrorResponse NotFoundError(string id) => new ErrorResponse()
     {
         Error = "Not Found",
         Detail = $"No admission application found with ID '{id}'.",

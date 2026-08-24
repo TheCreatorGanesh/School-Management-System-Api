@@ -32,7 +32,7 @@ public sealed class GetTeachersQueryHandler
         var statuses = new List<string>();
         if (!string.IsNullOrWhiteSpace(query.Status))
         {
-            if (query.Status.Equals("On Leave", StringComparison.OrdinalIgnoreCase) || 
+            if (query.Status.Equals("On Leave", StringComparison.OrdinalIgnoreCase) ||
                 query.Status.Equals("Leave", StringComparison.OrdinalIgnoreCase))
             {
                 statuses.Add("Leave");
@@ -113,9 +113,9 @@ public sealed class GetTeachersQueryHandler
         var teacherRecords = rows.Select(t =>
         {
             var qualification = DetermineQualification(
-                t.Name, 
-                t.Role, 
-                t.Dept, 
+                t.Name,
+                t.Role,
+                t.Dept,
                 t.ProfessionalBio ?? string.Empty);
 
             // Normalize "Leave" status string to display "On Leave" in UI

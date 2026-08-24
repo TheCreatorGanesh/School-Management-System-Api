@@ -86,7 +86,7 @@ public sealed class StudentsControllerTests(RunningApiFixture fixture)
         details.StudentId.Should().Be(studentId);
         details.Status.Should().Be("PENDING"); // maps from Submitted/UnderReview to PENDING
         details.JoinDate.Should().NotBeNullOrWhiteSpace();
-        
+
         details.PersonalInformation.Should().NotBeNull();
         details.PersonalInformation.DateOfBirth.Date.Should().Be(registerRequest.StudentDob.Date);
         details.PersonalInformation.Gender.Should().Match(g => g == "Male" || g == "Female");

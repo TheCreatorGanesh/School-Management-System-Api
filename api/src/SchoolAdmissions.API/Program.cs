@@ -1,12 +1,12 @@
+using EventFlow.PostgreSql;
+using EventFlow.PostgreSql.EventStores;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using SchoolAdmissions.Core.Configuration;
 using SchoolAdmissions.Core.Exceptions;
 using SchoolAdmissions.Infrastructure.DI;
 using SchoolAdmissions.Infrastructure.Migrations;
-using EventFlow.PostgreSql;
-using EventFlow.PostgreSql.EventStores;
-using Microsoft.OpenApi;
-using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -148,9 +148,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(options =>
     {
         // This line changes the browser tab name
-        options.DocumentTitle = "🎓 School Admissions API"; 
+        options.DocumentTitle = "🎓 School Admissions API";
         // Point Swagger to the .NET 9+ OpenAPI JSON endpoint
-        options.SwaggerEndpoint("/openapi/v1.json",  "v1");
+        options.SwaggerEndpoint("/openapi/v1.json", "v1");
     });
 }
 
@@ -199,7 +199,7 @@ app.MapGet("/health", (ILogger<Program> logger) =>
         {
             var commandBus = app.Services.GetRequiredService<EventFlow.ICommandBus>();
             var queryProcessor = app.Services.GetRequiredService<EventFlow.Queries.IQueryProcessor>();
-            
+
             if (commandBus != null && queryProcessor != null)
             {
                 dependencies["eventFlow"] = "Initialized";
@@ -214,7 +214,7 @@ app.MapGet("/health", (ILogger<Program> logger) =>
         {
             logger.LogError(efEx, "[HealthCheck] EventFlow verification failed");
             dependencies["eventFlow"] = $"Failed: {efEx.Message}";
-            
+
             return Results.Json(new
             {
                 status = "Unhealthy",
@@ -268,7 +268,7 @@ app.MapGet("/health", (ILogger<Program> logger) =>
     catch (Exception ex)
     {
         logger.LogError(ex, "[HealthCheck] Unhandled exception in health check endpoint");
-        
+
         return Results.Json(new
         {
             status = "Error",

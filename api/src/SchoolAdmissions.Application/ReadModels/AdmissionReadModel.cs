@@ -74,7 +74,7 @@ public sealed class AdmissionReadModel
     {
         var e = domainEvent.AggregateEvent;
         var id = domainEvent.AggregateIdentity.Value;
-        
+
         AggregateId = id;
         AdmissionId = id;
         KidFullName = e.KidDetails.FullName;
