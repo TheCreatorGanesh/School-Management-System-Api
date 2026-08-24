@@ -77,7 +77,7 @@ public sealed class AuthController(
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
-            Expires = DateTime.UtcNow.AddDays(request.RememberMe ? 7 : 1),
+            Expires = DateTime.UtcNow.AddHours(request.RememberMe ? 168 : 1),
             Issuer = configuration["Jwt:Issuer"] ?? "http://localhost:8080",
             Audience = configuration["Jwt:Audience"] ?? "http://localhost:4200",
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
@@ -220,7 +220,7 @@ public sealed class AuthController(
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
-            Expires = DateTime.UtcNow.AddDays(1),
+            Expires = DateTime.UtcNow.AddHours(1),
             Issuer = configuration["Jwt:Issuer"] ?? "http://localhost:8080",
             Audience = configuration["Jwt:Audience"] ?? "http://localhost:4200",
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
