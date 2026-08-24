@@ -13,6 +13,7 @@ using SchoolAdmissions.Application.Handlers;
 using SchoolAdmissions.Application.Queries;
 using SchoolAdmissions.Application.ReadModels;
 using SchoolAdmissions.Core.Aggregates;
+using SchoolAdmissions.Core.Configuration;
 using SchoolAdmissions.Core.Events;
 
 namespace SchoolAdmissions.Infrastructure.DI;
@@ -30,12 +31,9 @@ public static class EventFlowRegistrationExtensions
 {
     public static IServiceCollection AddSchoolAdmissionsEventFlow(
         this IServiceCollection services,
-        IConfiguration configuration)
+        AppSettings appSettings)
     {
-        var connectionString = configuration.GetConnectionString("PostgreSQL")
-            ?? throw new InvalidOperationException(
-                "Missing 'ConnectionStrings:PostgreSQL' in configuration. " +
-                "Please set it in appsettings.json or environment variables.");
+        var connectionString = appSettings.ConnectionStrings.PostgreSQL;
 
         // ── EventFlow PostgreSQL configuration object (fluent builder) ────────
         var pgConfig = PostgreSqlConfiguration.New

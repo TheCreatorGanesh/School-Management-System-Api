@@ -124,7 +124,7 @@ builder.Services.AddSwaggerGen();
 //   • PostgreSQL event store (the ONLY infrastructure dependency)
 //   • All aggregates, events, commands, handlers, read models
 //   • Bridges ICommandBus + IQueryProcessor into ASP.NET Core DI
-builder.Services.AddSchoolAdmissionsEventFlow(builder.Configuration);
+builder.Services.AddSchoolAdmissionsEventFlow(appSettings);
 
 // ── Run PostgreSQL schema migration before server starts serving requests ─────
 builder.Services.AddHostedService<DatabaseMigratorService>();
