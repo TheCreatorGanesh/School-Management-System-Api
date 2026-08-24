@@ -89,8 +89,8 @@ public sealed class GetTeachersQueryHandler
             """
             SELECT COUNT(*)::int FROM staff
             WHERE (@HasStatus = FALSE OR status = ANY(@Statuses))
-              AND (@DeptPattern IS NULL OR LOWER(admindept) LIKE @DeptPattern OR LOWER(adminrole) LIKE @DeptPattern)
-              AND (@Search IS NULL OR LOWER(adminname) LIKE @Search OR LOWER(adminemail) LIKE @Search OR LOWER(employeeid) LIKE @Search OR LOWER(adminrole) LIKE @Search OR LOWER(admindept) LIKE @Search)
+              AND (@DeptPattern IS NULL OR LOWER(dept) LIKE @DeptPattern OR LOWER(role) LIKE @DeptPattern)
+              AND (@Search IS NULL OR LOWER(name) LIKE @Search OR LOWER(email) LIKE @Search OR LOWER(employeeid) LIKE @Search OR LOWER(role) LIKE @Search OR LOWER(dept) LIKE @Search)
             """,
             parameters);
 
@@ -103,8 +103,8 @@ public sealed class GetTeachersQueryHandler
             """
             SELECT * FROM staff
             WHERE (@HasStatus = FALSE OR status = ANY(@Statuses))
-              AND (@DeptPattern IS NULL OR LOWER(admindept) LIKE @DeptPattern OR LOWER(adminrole) LIKE @DeptPattern)
-              AND (@Search IS NULL OR LOWER(adminname) LIKE @Search OR LOWER(adminemail) LIKE @Search OR LOWER(employeeid) LIKE @Search OR LOWER(adminrole) LIKE @Search OR LOWER(admindept) LIKE @Search)
+              AND (@DeptPattern IS NULL OR LOWER(dept) LIKE @DeptPattern OR LOWER(role) LIKE @DeptPattern)
+              AND (@Search IS NULL OR LOWER(name) LIKE @Search OR LOWER(email) LIKE @Search OR LOWER(employeeid) LIKE @Search OR LOWER(role) LIKE @Search OR LOWER(dept) LIKE @Search)
             ORDER BY onboardedat DESC, employeeid ASC
             LIMIT @Limit OFFSET @Offset
             """,
@@ -113,9 +113,9 @@ public sealed class GetTeachersQueryHandler
         var teacherRecords = rows.Select(t =>
         {
             var qualification = DetermineQualification(
-                t.AdminName, 
-                t.AdminRole, 
-                t.AdminDept, 
+                t.Name, 
+                t.Role, 
+                t.Dept, 
                 t.ProfessionalBio ?? string.Empty);
 
             // Normalize "Leave" status string to display "On Leave" in UI
@@ -128,11 +128,11 @@ public sealed class GetTeachersQueryHandler
             return new TeacherRecord
             {
                 EmployeeId = t.EmployeeId,
-                Name = t.AdminName,
-                Email = t.AdminEmail,
-                Contact = t.AdminPhone,
+                Name = t.Name,
+                Email = t.Email,
+                Contact = t.Phone,
                 Qualification = qualification,
-                Department = t.AdminDept.Contains("Office") ? t.AdminDept.Split("Office")[0].Trim() : t.AdminDept,
+                Department = t.Dept.Contains("Office") ? t.Dept.Split("Office")[0].Trim() : t.Dept,
                 Status = statusDisplay,
                 PhotoUrl = t.PhotoUrl,
                 Username = t.Username

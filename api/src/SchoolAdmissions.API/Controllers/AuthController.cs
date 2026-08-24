@@ -78,7 +78,7 @@ public sealed class AuthController(
                 $"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={apiKey}",
                 new
                 {
-                    email = staff.AdminEmail,
+                    email = staff.Email,
                     password = request.Password,
                     returnSecureToken = true
                 },
@@ -86,7 +86,7 @@ public sealed class AuthController(
 
             if (!response.IsSuccessStatusCode)
             {
-                logger.LogWarning("Firebase authentication failed for email: {Email}", staff.AdminEmail);
+                logger.LogWarning("Firebase authentication failed for email: {Email}", staff.Email);
                 return Unauthorized(new ErrorResponse
                 {
                     Error = "Unauthorized",
@@ -94,7 +94,7 @@ public sealed class AuthController(
                     TraceId = HttpContext.TraceIdentifier
                 });
             }
-            logger.LogInformation("Firebase authentication succeeded for email: {Email}", staff.AdminEmail);
+            logger.LogInformation("Firebase authentication succeeded for email: {Email}", staff.Email);
         }
         else
         {
@@ -109,8 +109,8 @@ public sealed class AuthController(
         {
             new Claim(ClaimTypes.NameIdentifier, staff.EmployeeId),
             new Claim(ClaimTypes.Name, staff.Username),
-            new Claim("adminName", staff.AdminName),
-            new Claim("adminEmail", staff.AdminEmail)
+            new Claim("name", staff.Name),
+            new Claim("email", staff.Email)
         };
 
         var tokenDescriptor = new SecurityTokenDescriptor
@@ -143,11 +143,11 @@ public sealed class AuthController(
             {
                 EmployeeId = staff.EmployeeId,
                 Username = staff.Username,
-                AdminName = staff.AdminName,
-                AdminEmail = staff.AdminEmail,
-                AdminRole = staff.AdminRole,
-                AdminPhone = staff.AdminPhone,
-                AdminDept = staff.AdminDept,
+                Name = staff.Name,
+                Email = staff.Email,
+                Role = staff.Role,
+                Phone = staff.Phone,
+                Dept = staff.Dept,
                 LastPasswordReset = staff.LastPasswordReset,
                 TwoFactorEnabled = staff.TwoFactorEnabled,
                 LastLogin = loginTime,
@@ -221,7 +221,7 @@ public sealed class AuthController(
                 $"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={apiKey}",
                 new
                 {
-                    email = staff.AdminEmail,
+                    email = staff.Email,
                     password = request.CurrentPassword,
                     returnSecureToken = true
                 },

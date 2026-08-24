@@ -72,31 +72,31 @@ public sealed class UserProfile
     /// The full name of the user.
     /// </summary>
     /// <example>Dr. Elena Rodriguez</example>
-    public required string AdminName { get; set; }
+    public required string Name { get; set; }
 
     /// <summary>
     /// The official email address of the user.
     /// </summary>
     /// <example>e.rodriguez@academic.edu</example>
-    public required string AdminEmail { get; set; }
+    public required string Email { get; set; }
 
     /// <summary>
-    /// The administrative role assigned to the user.
+    /// The role assigned to the user.
     /// </summary>
     /// <example>Admissions Officer</example>
-    public required string AdminRole { get; set; }
+    public required string Role { get; set; }
 
     /// <summary>
     /// The contact phone number of the user.
     /// </summary>
     /// <example>+1 (555) 019-2834</example>
-    public required string AdminPhone { get; set; }
+    public required string Phone { get; set; }
 
     /// <summary>
     /// The department the user belongs to.
     /// </summary>
     /// <example>Admissions &amp; Enrollment</example>
-    public required string AdminDept { get; set; }
+    public required string Dept { get; set; }
 
     /// <summary>
     /// The date of the last password reset.

@@ -56,11 +56,11 @@ internal static class TestRequestFakers
     public static ProfileUpdateRequest ProfileUpdate()
     {
         return new Faker<ProfileUpdateRequest>()
-            .RuleFor(r => r.AdminName, f => $"Dr. {f.Name.FullName()}")
-            .RuleFor(r => r.AdminEmail, f => f.Internet.Email(provider: "academic-high.edu").ToLowerInvariant())
-            .RuleFor(r => r.AdminPhone, f => f.Phone.PhoneNumber("+1 (###) ###-####"))
-            .RuleFor(r => r.AdminDept, f => $"{f.PickRandom(Departments)} Office {f.Address.BuildingNumber()}")
-            .RuleFor(r => r.AdminRole, f => f.PickRandom("Department Lead", "Admissions Officer", "Academic Coordinator"))
+            .RuleFor(r => r.Name, f => $"Dr. {f.Name.FullName()}")
+            .RuleFor(r => r.Email, f => f.Internet.Email(provider: "academic-high.edu").ToLowerInvariant())
+            .RuleFor(r => r.Phone, f => f.Phone.PhoneNumber("+1 (###) ###-####"))
+            .RuleFor(r => r.Dept, f => $"{f.PickRandom(Departments)} Office {f.Address.BuildingNumber()}")
+            .RuleFor(r => r.Role, f => f.PickRandom("Department Lead", "Admissions Officer", "Academic Coordinator"))
             .Generate();
     }
 

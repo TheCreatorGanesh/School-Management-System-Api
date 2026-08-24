@@ -20,11 +20,11 @@ public sealed class StaffReadModel
 {
     public string EmployeeId { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;
-    public string AdminName { get; set; } = string.Empty;
-    public string AdminEmail { get; set; } = string.Empty;
-    public string AdminRole { get; set; } = string.Empty;
-    public string AdminPhone { get; set; } = string.Empty;
-    public string AdminDept { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string Dept { get; set; } = string.Empty;
     public string LastPasswordReset { get; set; } = string.Empty;
     public bool TwoFactorEnabled { get; set; }
     public DateTime? LastLogin { get; set; }
@@ -49,11 +49,11 @@ public sealed class StaffReadModel
         AggregateId = id;
         EmployeeId = e.EmployeeId;
         Username = e.Username;
-        AdminName = e.AdminName;
-        AdminEmail = e.AdminEmail;
-        AdminRole = e.AdminRole;
-        AdminPhone = e.AdminPhone;
-        AdminDept = e.AdminDept;
+        Name = e.Name;
+        Email = e.Email;
+        Role = e.Role;
+        Phone = e.Phone;
+        Dept = e.Dept;
         TwoFactorEnabled = e.TwoFactorEnabled;
         LastPasswordReset = e.LastPasswordReset;
         MustResetPassword = true;
@@ -72,11 +72,11 @@ public sealed class StaffReadModel
         IDomainEvent<StaffAggregate, StaffId, StaffProfileUpdated> domainEvent)
     {
         var e = domainEvent.AggregateEvent;
-        AdminName = e.AdminName;
-        AdminEmail = e.AdminEmail;
-        AdminRole = e.AdminRole;
-        AdminPhone = e.AdminPhone;
-        AdminDept = e.AdminDept;
+        Name = e.Name;
+        Email = e.Email;
+        Role = e.Role;
+        Phone = e.Phone;
+        Dept = e.Dept;
         StampTimes(isCreate: false);
     }
 

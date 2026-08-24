@@ -22,7 +22,7 @@ public sealed class GetStaffProfileQueryHandler
         var rows = await _connection.QueryAsync<StaffReadModel>(
             default,
             cancellationToken,
-            "SELECT * FROM staff WHERE LOWER(username) = @Val OR LOWER(employeeid) = @Val OR LOWER(adminemail) = @Val OR LOWER(username) = @Prefix LIMIT 1",
+            "SELECT * FROM staff WHERE LOWER(username) = @Val OR LOWER(employeeid) = @Val OR LOWER(email) = @Val OR LOWER(username) = @Prefix LIMIT 1",
             new { Val = val, Prefix = prefix });
 
         return rows.FirstOrDefault();
@@ -113,14 +113,14 @@ public sealed class SearchDashboardQueryHandler
         var teacherRows = await _connection.QueryAsync<StaffReadModel>(
             default,
             cancellationToken,
-            "SELECT * FROM staff WHERE LOWER(adminname) LIKE @SearchTerm OR LOWER(admindept) LIKE @SearchTerm OR LOWER(adminrole) LIKE @SearchTerm",
+            "SELECT * FROM staff WHERE LOWER(name) LIKE @SearchTerm OR LOWER(dept) LIKE @SearchTerm OR LOWER(role) LIKE @SearchTerm",
             param);
 
         var teachersList = teacherRows.Select(t => new SearchTeacherItem
         {
             EmployeeId = t.EmployeeId,
-            TeacherName = t.AdminName,
-            Department = t.AdminDept
+            TeacherName = t.Name,
+            Department = t.Dept
         }).ToList();
 
         // 3. Search classes

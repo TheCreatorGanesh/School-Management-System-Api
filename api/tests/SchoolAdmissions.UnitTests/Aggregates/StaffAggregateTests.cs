@@ -17,11 +17,11 @@ public sealed class StaffAggregateTests
         var act = () => agg.Create(
             employeeId: "EDU-2026-1234",
             username: "test_staff",
-            adminName: "Test Instructor",
-            adminEmail: "test@academic.edu",
-            adminRole: "Instructor",
-            adminPhone: "123",
-            adminDept: "STEM",
+            name: "Test Instructor",
+            email: "test@academic.edu",
+            role: "Instructor",
+            phone: "123",
+            dept: "STEM",
             twoFactorEnabled: true,
             lastPasswordReset: "Oct 10, 2025",
             emailAlerts: true,
@@ -43,11 +43,11 @@ public sealed class StaffAggregateTests
         agg.Create(
             employeeId: "EDU-2026-1234",
             username: "test_staff",
-            adminName: "Test Instructor",
-            adminEmail: "test@academic.edu",
-            adminRole: "Instructor",
-            adminPhone: "123",
-            adminDept: "STEM",
+            name: "Test Instructor",
+            email: "test@academic.edu",
+            role: "Instructor",
+            phone: "123",
+            dept: "STEM",
             twoFactorEnabled: true,
             lastPasswordReset: "Oct 10, 2025",
             emailAlerts: true,
@@ -60,11 +60,11 @@ public sealed class StaffAggregateTests
         );
 
         var act = () => agg.UpdateProfile(
-            adminName: "Updated Name",
-            adminEmail: "updated@academic.edu",
-            adminRole: "Senior Instructor",
-            adminPhone: "456",
-            adminDept: "Fine Arts"
+            name: "Updated Name",
+            email: "updated@academic.edu",
+            role: "Senior Instructor",
+            phone: "456",
+            dept: "Fine Arts"
         );
 
         act.Should().NotThrow();
@@ -77,11 +77,11 @@ public sealed class StaffAggregateTests
         agg.Create(
             employeeId: "EDU-2026-1234",
             username: "test_staff",
-            adminName: "Test Instructor",
-            adminEmail: "test@academic.edu",
-            adminRole: "Instructor",
-            adminPhone: "123",
-            adminDept: "STEM",
+            name: "Test Instructor",
+            email: "test@academic.edu",
+            role: "Instructor",
+            phone: "123",
+            dept: "STEM",
             twoFactorEnabled: true,
             lastPasswordReset: "Oct 10, 2025",
             emailAlerts: true,
@@ -119,11 +119,11 @@ public sealed class StaffAggregateTests
         agg.Create(
             employeeId: "EDU-2026-1234",
             username: "test_staff",
-            adminName: "Test Instructor",
-            adminEmail: "test@academic.edu",
-            adminRole: "Instructor",
-            adminPhone: "123",
-            adminDept: "STEM",
+            name: "Test Instructor",
+            email: "test@academic.edu",
+            role: "Instructor",
+            phone: "123",
+            dept: "STEM",
             twoFactorEnabled: true,
             lastPasswordReset: "Oct 10, 2025",
             emailAlerts: true,

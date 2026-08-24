@@ -14,11 +14,11 @@ public sealed class StaffAggregate
 {
     private string? _employeeId;
     private string? _username;
-    private string? _adminName;
-    private string? _adminEmail;
-    private string? _adminRole;
-    private string? _adminPhone;
-    private string? _adminDept;
+    private string? _name;
+    private string? _email;
+    private string? _role;
+    private string? _phone;
+    private string? _dept;
     private bool _twoFactorEnabled;
     private string? _lastPasswordReset;
     private bool _mustResetPassword = true;
@@ -39,11 +39,11 @@ public sealed class StaffAggregate
     public void Create(
         string employeeId,
         string username,
-        string adminName,
-        string adminEmail,
-        string adminRole,
-        string adminPhone,
-        string adminDept,
+        string name,
+        string email,
+        string role,
+        string phone,
+        string dept,
         bool twoFactorEnabled,
         string lastPasswordReset,
         bool emailAlerts,
@@ -59,17 +59,17 @@ public sealed class StaffAggregate
 
         ArgumentException.ThrowIfNullOrWhiteSpace(employeeId, nameof(employeeId));
         ArgumentException.ThrowIfNullOrWhiteSpace(username, nameof(username));
-        ArgumentException.ThrowIfNullOrWhiteSpace(adminName, nameof(adminName));
-        ArgumentException.ThrowIfNullOrWhiteSpace(adminEmail, nameof(adminEmail));
+        ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(name));
+        ArgumentException.ThrowIfNullOrWhiteSpace(email, nameof(email));
 
         Emit(new StaffCreated(
             EmployeeId: employeeId.Trim(),
             Username: username.Trim().ToLowerInvariant(),
-            AdminName: adminName.Trim(),
-            AdminEmail: adminEmail.Trim().ToLowerInvariant(),
-            AdminRole: adminRole?.Trim() ?? string.Empty,
-            AdminPhone: adminPhone?.Trim() ?? string.Empty,
-            AdminDept: adminDept?.Trim() ?? string.Empty,
+            Name: name.Trim(),
+            Email: email.Trim().ToLowerInvariant(),
+            Role: role?.Trim() ?? string.Empty,
+            Phone: phone?.Trim() ?? string.Empty,
+            Dept: dept?.Trim() ?? string.Empty,
             TwoFactorEnabled: twoFactorEnabled,
             LastPasswordReset: lastPasswordReset?.Trim() ?? "Today",
             EmailAlerts: emailAlerts,
@@ -83,24 +83,24 @@ public sealed class StaffAggregate
     }
 
     public void UpdateProfile(
-        string adminName,
-        string adminEmail,
-        string adminRole,
-        string adminPhone,
-        string adminDept)
+        string name,
+        string email,
+        string role,
+        string phone,
+        string dept)
     {
         if (!_isCreated)
             throw new InvalidOperationException($"Staff member '{Id.Value}' has not been created yet.");
 
-        ArgumentException.ThrowIfNullOrWhiteSpace(adminName, nameof(adminName));
-        ArgumentException.ThrowIfNullOrWhiteSpace(adminEmail, nameof(adminEmail));
+        ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(name));
+        ArgumentException.ThrowIfNullOrWhiteSpace(email, nameof(email));
 
         Emit(new StaffProfileUpdated(
-            AdminName: adminName.Trim(),
-            AdminEmail: adminEmail.Trim().ToLowerInvariant(),
-            AdminRole: adminRole?.Trim() ?? string.Empty,
-            AdminPhone: adminPhone?.Trim() ?? string.Empty,
-            AdminDept: adminDept?.Trim() ?? string.Empty
+            Name: name.Trim(),
+            Email: email.Trim().ToLowerInvariant(),
+            Role: role?.Trim() ?? string.Empty,
+            Phone: phone?.Trim() ?? string.Empty,
+            Dept: dept?.Trim() ?? string.Empty
         ));
     }
 
@@ -124,11 +124,11 @@ public sealed class StaffAggregate
         _isCreated = true;
         _employeeId = e.EmployeeId;
         _username = e.Username;
-        _adminName = e.AdminName;
-        _adminEmail = e.AdminEmail;
-        _adminRole = e.AdminRole;
-        _adminPhone = e.AdminPhone;
-        _adminDept = e.AdminDept;
+        _name = e.Name;
+        _email = e.Email;
+        _role = e.Role;
+        _phone = e.Phone;
+        _dept = e.Dept;
         _twoFactorEnabled = e.TwoFactorEnabled;
         _lastPasswordReset = e.LastPasswordReset;
         _emailAlerts = e.EmailAlerts;
@@ -142,11 +142,11 @@ public sealed class StaffAggregate
 
     public void Apply(StaffProfileUpdated e)
     {
-        _adminName = e.AdminName;
-        _adminEmail = e.AdminEmail;
-        _adminRole = e.AdminRole;
-        _adminPhone = e.AdminPhone;
-        _adminDept = e.AdminDept;
+        _name = e.Name;
+        _email = e.Email;
+        _role = e.Role;
+        _phone = e.Phone;
+        _dept = e.Dept;
     }
 
     public void Apply(StaffNotificationsUpdated e)

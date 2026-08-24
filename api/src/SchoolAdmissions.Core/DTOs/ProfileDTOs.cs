@@ -11,32 +11,32 @@ public sealed class ProfileUpdateRequest
     /// The full name of the user.
     /// </summary>
     /// <example>Dr. Elena Rodriguez</example>
-    public string? AdminName { get; set; }
+    public string? Name { get; set; }
 
     /// <summary>
     /// The email address of the user.
     /// </summary>
     /// <example>e.rodriguez@academic.edu</example>
     [EmailAddress]
-    public string? AdminEmail { get; set; }
+    public string? Email { get; set; }
 
     /// <summary>
-    /// The professional/administrative role of the user.
+    /// The professional role of the user.
     /// </summary>
     /// <example>Admissions Officer</example>
-    public string? AdminRole { get; set; }
+    public string? Role { get; set; }
 
     /// <summary>
     /// The contact phone number of the user.
     /// </summary>
     /// <example>+1 (555) 019-2834</example>
-    public string? AdminPhone { get; set; }
+    public string? Phone { get; set; }
 
     /// <summary>
     /// The department the user belongs to.
     /// </summary>
     /// <example>Admissions &amp; Enrollment</example>
-    public string? AdminDept { get; set; }
+    public string? Dept { get; set; }
 }
 
 /// <summary>

@@ -7,11 +7,11 @@ namespace SchoolAdmissions.Core.Events;
 public sealed record StaffCreated(
     string EmployeeId,
     string Username,
-    string AdminName,
-    string AdminEmail,
-    string AdminRole,
-    string AdminPhone,
-    string AdminDept,
+    string Name,
+    string Email,
+    string Role,
+    string Phone,
+    string Dept,
     bool TwoFactorEnabled,
     string LastPasswordReset,
     bool EmailAlerts,
@@ -24,11 +24,11 @@ public sealed record StaffCreated(
 ) : IAggregateEvent<StaffAggregate, StaffId>;
 
 public sealed record StaffProfileUpdated(
-    string AdminName,
-    string AdminEmail,
-    string AdminRole,
-    string AdminPhone,
-    string AdminDept
+    string Name,
+    string Email,
+    string Role,
+    string Phone,
+    string Dept
 ) : IAggregateEvent<StaffAggregate, StaffId>;
 
 public sealed record StaffNotificationsUpdated(

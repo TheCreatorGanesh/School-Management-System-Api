@@ -8,11 +8,11 @@ public sealed class CreateStaffCommand(
     StaffId aggregateId,
     string employeeId,
     string username,
-    string adminName,
-    string adminEmail,
-    string adminRole,
-    string adminPhone,
-    string adminDept,
+    string name,
+    string email,
+    string role,
+    string phone,
+    string dept,
     bool twoFactorEnabled,
     string lastPasswordReset,
     bool emailAlerts = true,
@@ -26,11 +26,11 @@ public sealed class CreateStaffCommand(
 {
     public string EmployeeId { get; } = employeeId;
     public string Username { get; } = username;
-    public string AdminName { get; } = adminName;
-    public string AdminEmail { get; } = adminEmail;
-    public string AdminRole { get; } = adminRole;
-    public string AdminPhone { get; } = adminPhone;
-    public string AdminDept { get; } = adminDept;
+    public string Name { get; } = name;
+    public string Email { get; } = email;
+    public string Role { get; } = role;
+    public string Phone { get; } = phone;
+    public string Dept { get; } = dept;
     public bool TwoFactorEnabled { get; } = twoFactorEnabled;
     public string LastPasswordReset { get; } = lastPasswordReset;
     public bool EmailAlerts { get; } = emailAlerts;
@@ -44,18 +44,18 @@ public sealed class CreateStaffCommand(
 
 public sealed class UpdateStaffProfileCommand(
     StaffId aggregateId,
-    string adminName,
-    string adminEmail,
-    string adminRole,
-    string adminPhone,
-    string adminDept
+    string name,
+    string email,
+    string role,
+    string phone,
+    string dept
 ) : Command<StaffAggregate, StaffId>(aggregateId)
 {
-    public string AdminName { get; } = adminName;
-    public string AdminEmail { get; } = adminEmail;
-    public string AdminRole { get; } = adminRole;
-    public string AdminPhone { get; } = adminPhone;
-    public string AdminDept { get; } = adminDept;
+    public string Name { get; } = name;
+    public string Email { get; } = email;
+    public string Role { get; } = role;
+    public string Phone { get; } = phone;
+    public string Dept { get; } = dept;
 }
 
 public sealed class UpdateStaffNotificationsCommand(

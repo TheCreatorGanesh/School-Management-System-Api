@@ -16,11 +16,11 @@ public sealed class CreateStaffCommandHandler
         aggregate.Create(
             command.EmployeeId,
             command.Username,
-            command.AdminName,
-            command.AdminEmail,
-            command.AdminRole,
-            command.AdminPhone,
-            command.AdminDept,
+            command.Name,
+            command.Email,
+            command.Role,
+            command.Phone,
+            command.Dept,
             command.TwoFactorEnabled,
             command.LastPasswordReset,
             command.EmailAlerts,
@@ -44,11 +44,11 @@ public sealed class UpdateStaffProfileCommandHandler
         CancellationToken cancellationToken)
     {
         aggregate.UpdateProfile(
-            command.AdminName,
-            command.AdminEmail,
-            command.AdminRole,
-            command.AdminPhone,
-            command.AdminDept
+            command.Name,
+            command.Email,
+            command.Role,
+            command.Phone,
+            command.Dept
         );
         return Task.CompletedTask;
     }
