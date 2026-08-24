@@ -150,4 +150,43 @@ public sealed class StaffAggregateTests
 
         act.Should().Throw<InvalidOperationException>();
     }
+
+    [Fact]
+    public void StaffAggregate_ChangePassword_OnCreatedStaff_Succeeds()
+    {
+        var agg = NewAggregate();
+        agg.Create(
+            employeeId: "EDU-2026-1234",
+            username: "test_staff",
+            name: "Test Instructor",
+            email: "test@academic.edu",
+            role: "Instructor",
+            phone: "123",
+            dept: "STEM",
+            twoFactorEnabled: true,
+            lastPasswordReset: "Oct 10, 2025",
+            emailAlerts: true,
+            systemMessages: true,
+            weeklySummary: false,
+            professionalBio: "A bio.",
+            photoUrl: "https://photo.url",
+            status: "Active",
+            onboardedAt: DateTimeOffset.UtcNow
+        );
+
+        var act = () => agg.ChangePassword("Oct 20, 2026");
+
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void StaffAggregate_ChangePassword_BeforeCreated_ThrowsInvalidOperationException()
+    {
+        var agg = NewAggregate();
+
+        var act = () => agg.ChangePassword("Oct 20, 2026");
+
+        act.Should().Throw<InvalidOperationException>();
+    }
 }
+

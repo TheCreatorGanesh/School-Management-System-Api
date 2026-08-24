@@ -132,7 +132,7 @@ public sealed class AuthController(
         var loginIp = HttpContext.Connection.RemoteIpAddress?.ToString();
 
         await commandBus.PublishAsync(
-            new RecordStaffLoginCommand(new StaffId(staff.EmployeeId), loginTime, loginIp),
+            new RecordStaffLoginCommand(new StaffId(staff.AggregateId), loginTime, loginIp),
             cancellationToken);
 
         return Ok(new LoginResponse
@@ -278,4 +278,153 @@ public sealed class AuthController(
         logger.LogInformation("Password successfully updated for user: {Username}", username);
         return Ok(new { Message = "Password changed successfully." });
     }
+
+    private sealed class FirebaseResetPasswordResponse
+    {
+        [System.Text.Json.Serialization.JsonPropertyName("email")]
+        public string? Email { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("requestType")]
+        public string? RequestType { get; set; }
+    }
+
+    /// <summary>
+    /// Initiates the password reset flow by sending a reset link/code to the staff email.
+    /// </summary>
+    /// <param name="request">The forgot password request with email or staff ID.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="200">Password reset process initiated.</response>
+    /// <response code="400">Invalid request payload.</response>
+    [HttpPost("forgot-password")]
+    [ProducesResponseType(typeof(ForgotPasswordResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request, CancellationToken cancellationToken)
+    {
+        logger.LogInformation("Password reset requested for identifier: {Identifier}", request.EmailOrStaffId);
+
+        var staff = await queryProcessor.ProcessAsync(
+            new GetStaffProfileQuery(request.EmailOrStaffId),
+            cancellationToken);
+
+        if (staff != null)
+        {
+            var bypassSignatureValidation = configuration.GetValue<bool>("Firebase:BypassSignatureValidation");
+
+            if (!bypassSignatureValidation)
+            {
+                var client = httpClientFactory.CreateClient();
+                var apiKey = configuration["Firebase:ApiKey"];
+
+                var response = await client.PostAsJsonAsync(
+                    $"https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key={apiKey}",
+                    new
+                    {
+                        requestType = "PASSWORD_RESET",
+                        email = staff.Email
+                    },
+                    cancellationToken);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    logger.LogWarning("Firebase send password reset email failed for email: {Email}", staff.Email);
+                }
+                else
+                {
+                    logger.LogInformation("Firebase password reset email successfully dispatched for email: {Email}", staff.Email);
+                }
+            }
+            else
+            {
+                logger.LogInformation("Bypassing Firebase password reset email dispatch (development/mock mode) for email: {Email}", staff.Email);
+            }
+        }
+        else
+        {
+            logger.LogInformation("Staff profile not found for password reset identifier: {Identifier}. Suppressing error to prevent enumeration.", request.EmailOrStaffId);
+        }
+
+        return Ok(new ForgotPasswordResponse
+        {
+            Message = "If an account with that email or staff ID exists, a password reset link has been sent to the registered email address."
+        });
+    }
+
+    /// <summary>
+    /// Completes the password reset process using the reset verification token.
+    /// </summary>
+    /// <param name="request">The reset password request with token and new password.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <response code="200">Password successfully reset.</response>
+    /// <response code="400">Invalid or expired reset token, or weak password.</response>
+    [HttpPost("reset-password")]
+    [ProducesResponseType(typeof(ResetPasswordResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request, CancellationToken cancellationToken)
+    {
+        logger.LogInformation("Finalizing password reset with token.");
+
+        var bypassSignatureValidation = configuration.GetValue<bool>("Firebase:BypassSignatureValidation");
+        string? targetEmail = request.EmailOrStaffId;
+
+        if (!bypassSignatureValidation)
+        {
+            var client = httpClientFactory.CreateClient();
+            var apiKey = configuration["Firebase:ApiKey"];
+
+            var resetResponse = await client.PostAsJsonAsync(
+                $"https://identitytoolkit.googleapis.com/v1/accounts:resetPassword?key={apiKey}",
+                new
+                {
+                    oobCode = request.Token,
+                    newPassword = request.NewPassword
+                },
+                cancellationToken);
+
+            if (!resetResponse.IsSuccessStatusCode)
+            {
+                logger.LogWarning("Firebase password reset confirmation failed for token.");
+                return BadRequest(new ErrorResponse
+                {
+                    Error = "Bad Request",
+                    Detail = "Invalid or expired password reset token.",
+                    TraceId = HttpContext.TraceIdentifier
+                });
+            }
+
+            var resetData = await resetResponse.Content.ReadFromJsonAsync<FirebaseResetPasswordResponse>(cancellationToken: cancellationToken);
+            if (!string.IsNullOrWhiteSpace(resetData?.Email))
+            {
+                targetEmail = resetData.Email;
+            }
+        }
+        else
+        {
+            logger.LogInformation("Bypassing Firebase reset password (development/mock mode).");
+        }
+
+        if (!string.IsNullOrWhiteSpace(targetEmail))
+        {
+            var staff = await queryProcessor.ProcessAsync(
+                new GetStaffProfileQuery(targetEmail),
+                cancellationToken);
+
+            if (staff != null)
+            {
+                var staffId = new StaffId(staff.AggregateId);
+                var today = DateTimeOffset.UtcNow.ToString("MMM dd, yyyy");
+
+                await commandBus.PublishAsync(
+                    new ChangePasswordCommand(staffId, today),
+                    cancellationToken);
+
+                logger.LogInformation("Password reset updated in staff read model for user: {Username}", staff.Username);
+            }
+        }
+
+        return Ok(new ResetPasswordResponse
+        {
+            Message = "Password has been successfully reset. You may now log in with your new password."
+        });
+    }
 }
+

@@ -163,3 +163,68 @@ public sealed class ChangePasswordRequest
     [MinLength(6)]
     public required string NewPassword { get; set; }
 }
+
+/// <summary>
+/// Data transfer object representing a request to initiate a password reset.
+/// </summary>
+public sealed class ForgotPasswordRequest
+{
+    /// <summary>
+    /// The staff member's email address, username, or employee ID.
+    /// </summary>
+    /// <example>e.rodriguez@academic.edu</example>
+    [Required]
+    public required string EmailOrStaffId { get; set; }
+}
+
+/// <summary>
+/// Data transfer object representing the response for a password reset request.
+/// </summary>
+public sealed class ForgotPasswordResponse
+{
+    /// <summary>
+    /// Confirmation message.
+    /// </summary>
+    /// <example>If your account exists, a password reset link has been dispatched to your email.</example>
+    public required string Message { get; set; }
+}
+
+/// <summary>
+/// Data transfer object representing a request to finalize a password reset with a reset token.
+/// </summary>
+public sealed class ResetPasswordRequest
+{
+    /// <summary>
+    /// The password reset token or out-of-band verification code.
+    /// </summary>
+    /// <example>4a7b9c...</example>
+    [Required]
+    public required string Token { get; set; }
+
+    /// <summary>
+    /// The new password to set for the account.
+    /// </summary>
+    /// <example>newSuperSecret123!</example>
+    [Required]
+    [MinLength(6)]
+    public required string NewPassword { get; set; }
+
+    /// <summary>
+    /// Optional email or staff identifier for dev/mock mode or audit tracking.
+    /// </summary>
+    /// <example>e.rodriguez@academic.edu</example>
+    public string? EmailOrStaffId { get; set; }
+}
+
+/// <summary>
+/// Data transfer object representing the response after a successful password reset.
+/// </summary>
+public sealed class ResetPasswordResponse
+{
+    /// <summary>
+    /// Confirmation message.
+    /// </summary>
+    /// <example>Password has been successfully reset. You may now log in with your new password.</example>
+    public required string Message { get; set; }
+}
+
