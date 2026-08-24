@@ -41,3 +41,8 @@ public sealed record StaffPasswordChanged(
     string LastPasswordReset
 ) : IAggregateEvent<StaffAggregate, StaffId>;
 
+public sealed record StaffLoggedIn(
+    DateTimeOffset LoginTime,
+    string LoginIp
+) : IAggregateEvent<StaffAggregate, StaffId>;
+

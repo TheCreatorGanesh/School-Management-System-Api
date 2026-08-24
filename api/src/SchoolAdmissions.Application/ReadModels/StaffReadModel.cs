@@ -15,7 +15,8 @@ public sealed class StaffReadModel
       IAmReadModelFor<StaffAggregate, StaffId, StaffCreated>,
       IAmReadModelFor<StaffAggregate, StaffId, StaffProfileUpdated>,
       IAmReadModelFor<StaffAggregate, StaffId, StaffNotificationsUpdated>,
-      IAmReadModelFor<StaffAggregate, StaffId, StaffPasswordChanged>
+      IAmReadModelFor<StaffAggregate, StaffId, StaffPasswordChanged>,
+      IAmReadModelFor<StaffAggregate, StaffId, StaffLoggedIn>
 {
     public string EmployeeId { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;
@@ -63,6 +64,7 @@ public sealed class StaffReadModel
         PhotoUrl = e.PhotoUrl;
         Status = e.Status;
         OnboardedAt = e.OnboardedAt.UtcDateTime;
+        StampTimes(isCreate: true);
     }
 
     public void Apply(
@@ -75,6 +77,7 @@ public sealed class StaffReadModel
         AdminRole = e.AdminRole;
         AdminPhone = e.AdminPhone;
         AdminDept = e.AdminDept;
+        StampTimes(isCreate: false);
     }
 
     public void Apply(
@@ -85,6 +88,7 @@ public sealed class StaffReadModel
         EmailAlerts = e.EmailAlerts;
         SystemMessages = e.SystemMessages;
         WeeklySummary = e.WeeklySummary;
+        StampTimes(isCreate: false);
     }
 
     public void Apply(
@@ -94,6 +98,25 @@ public sealed class StaffReadModel
         var e = domainEvent.AggregateEvent;
         LastPasswordReset = e.LastPasswordReset;
         MustResetPassword = false;
+        StampTimes(isCreate: false);
+    }
+
+    public void Apply(
+        IReadModelContext context,
+        IDomainEvent<StaffAggregate, StaffId, StaffLoggedIn> domainEvent)
+    {
+        var e = domainEvent.AggregateEvent;
+        LastLogin = e.LoginTime.UtcDateTime;
+        LastLoginIp = e.LoginIp;
+        StampTimes(isCreate: false);
+    }
+
+    private void StampTimes(bool isCreate)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (isCreate && CreateTime == default)
+            CreateTime = now;
+        UpdatedTime = now;
     }
 }
 

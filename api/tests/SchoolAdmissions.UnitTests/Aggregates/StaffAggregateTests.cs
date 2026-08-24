@@ -111,4 +111,43 @@ public sealed class StaffAggregateTests
 
         act.Should().Throw<InvalidOperationException>();
     }
+
+    [Fact]
+    public void StaffAggregate_RecordLogin_OnCreatedStaff_Succeeds()
+    {
+        var agg = NewAggregate();
+        agg.Create(
+            employeeId: "EDU-2026-1234",
+            username: "test_staff",
+            adminName: "Test Instructor",
+            adminEmail: "test@academic.edu",
+            adminRole: "Instructor",
+            adminPhone: "123",
+            adminDept: "STEM",
+            twoFactorEnabled: true,
+            lastPasswordReset: "Oct 10, 2025",
+            emailAlerts: true,
+            systemMessages: true,
+            weeklySummary: false,
+            professionalBio: "A bio.",
+            photoUrl: "https://photo.url",
+            status: "Active",
+            onboardedAt: DateTimeOffset.UtcNow
+        );
+
+        var loginTime = DateTimeOffset.UtcNow;
+        var act = () => agg.RecordLogin(loginTime, "192.168.1.1");
+
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void StaffAggregate_RecordLogin_BeforeCreated_ThrowsInvalidOperationException()
+    {
+        var agg = NewAggregate();
+
+        var act = () => agg.RecordLogin(DateTimeOffset.UtcNow, "127.0.0.1");
+
+        act.Should().Throw<InvalidOperationException>();
+    }
 }

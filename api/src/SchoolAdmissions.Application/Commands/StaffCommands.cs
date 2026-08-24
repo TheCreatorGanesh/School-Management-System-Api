@@ -78,3 +78,14 @@ public sealed class ChangePasswordCommand(
     public string LastPasswordReset { get; } = lastPasswordReset;
 }
 
+public sealed class RecordStaffLoginCommand(
+    StaffId aggregateId,
+    DateTimeOffset loginTime,
+    string loginIp
+) : Command<StaffAggregate, StaffId>(aggregateId)
+{
+    public DateTimeOffset LoginTime { get; } = loginTime;
+    public string LoginIp { get; } = loginIp;
+}
+
+

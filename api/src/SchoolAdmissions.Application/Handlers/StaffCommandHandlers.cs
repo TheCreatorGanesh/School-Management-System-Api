@@ -86,3 +86,19 @@ public sealed class ChangePasswordCommandHandler
     }
 }
 
+public sealed class RecordStaffLoginCommandHandler
+    : CommandHandler<StaffAggregate, StaffId, RecordStaffLoginCommand>
+{
+    public override Task ExecuteAsync(
+        StaffAggregate aggregate,
+        RecordStaffLoginCommand command,
+        CancellationToken cancellationToken)
+    {
+        aggregate.RecordLogin(
+            command.LoginTime,
+            command.LoginIp
+        );
+        return Task.CompletedTask;
+    }
+}
+

@@ -9,7 +9,8 @@ public sealed class StaffAggregate
       IEmit<StaffCreated>,
       IEmit<StaffProfileUpdated>,
       IEmit<StaffNotificationsUpdated>,
-      IEmit<StaffPasswordChanged>
+      IEmit<StaffPasswordChanged>,
+      IEmit<StaffLoggedIn>
 {
     private string? _employeeId;
     private string? _username;
@@ -30,6 +31,8 @@ public sealed class StaffAggregate
     private string? _status;
     private DateTimeOffset _onboardedAt;
     private bool _isCreated;
+    private DateTimeOffset? _lastLogin;
+    private string? _lastLoginIp;
 
     public StaffAggregate(StaffId id) : base(id) { }
 
@@ -167,6 +170,22 @@ public sealed class StaffAggregate
     {
         _lastPasswordReset = e.LastPasswordReset;
         _mustResetPassword = false;
+    }
+
+    public void RecordLogin(DateTimeOffset loginTime, string loginIp)
+    {
+        if (!_isCreated)
+            throw new InvalidOperationException($"Staff member '{Id.Value}' has not been created yet.");
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(loginIp, nameof(loginIp));
+
+        Emit(new StaffLoggedIn(loginTime, loginIp));
+    }
+
+    public void Apply(StaffLoggedIn e)
+    {
+        _lastLogin = e.LoginTime;
+        _lastLoginIp = e.LoginIp;
     }
 }
 

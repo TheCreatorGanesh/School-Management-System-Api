@@ -128,6 +128,13 @@ public sealed class AuthController(
 
         logger.LogInformation("Successful login for user: {Username}, Employee ID: {EmployeeId}", staff.Username, staff.EmployeeId);
 
+        var loginTime = DateTimeOffset.UtcNow;
+        var loginIp = HttpContext.Connection.RemoteIpAddress?.ToString()
+
+        await commandBus.PublishAsync(
+            new RecordStaffLoginCommand(new StaffId(staff.EmployeeId), loginTime, loginIp),
+            cancellationToken);
+
         return Ok(new LoginResponse
         {
             Token = tokenString,
@@ -143,8 +150,8 @@ public sealed class AuthController(
                 AdminDept = staff.AdminDept,
                 LastPasswordReset = staff.LastPasswordReset,
                 TwoFactorEnabled = staff.TwoFactorEnabled,
-                LastLogin = staff.LastLogin ?? DateTimeOffset.UtcNow,
-                LastLoginIp = staff.LastLoginIp ?? HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1",
+                LastLogin = loginTime,
+                LastLoginIp = loginIp,
                 MustResetPassword = staff.MustResetPassword
             }
         });
