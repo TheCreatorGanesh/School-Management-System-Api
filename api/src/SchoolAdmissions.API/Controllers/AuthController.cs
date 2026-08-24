@@ -7,9 +7,11 @@ using EventFlow;
 using EventFlow.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SchoolAdmissions.Application.Commands;
 using SchoolAdmissions.Application.Queries;
+using SchoolAdmissions.Core.Configuration;
 using SchoolAdmissions.Core.DTOs;
 using SchoolAdmissions.Core.Identities;
 
@@ -24,11 +26,13 @@ namespace SchoolAdmissions.API.Controllers;
 public sealed class AuthController(
     ICommandBus commandBus,
     IQueryProcessor queryProcessor,
-    IConfiguration configuration,
+    IOptions<AppSettings> appSettingsOptions,
     IHttpClientFactory httpClientFactory,
     ILogger<AuthController> logger
 ) : ControllerBase
 {
+    private readonly AppSettings _appSettings = appSettingsOptions.Value;
+
     private sealed class FirebaseSignInResponse
     {
         [System.Text.Json.Serialization.JsonPropertyName("idToken")]
@@ -68,14 +72,12 @@ public sealed class AuthController(
             });
         }
 
-        var bypassSignatureValidation = configuration.GetValue<bool>("Firebase:BypassSignatureValidation");
-
-        if (!bypassSignatureValidation)
+        if (!_appSettings.Firebase.BypassSignatureValidation)
         {
             var client = httpClientFactory.CreateClient();
-            var apiKey = configuration["Firebase:ApiKey"];
+            var signInUrl = _appSettings.Firebase.GetSignInUrl();
             var response = await client.PostAsJsonAsync(
-                $"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={apiKey}",
+                signInUrl,
                 new
                 {
                     email = staff.Email,
@@ -102,8 +104,7 @@ public sealed class AuthController(
         }
 
         var tokenHandler = new JwtSecurityTokenHandler();
-        var jwtKey = configuration["Jwt:Key"] ?? "StAcademicSchoolManagementSystemSecuredKey123!";
-        var key = Encoding.UTF8.GetBytes(jwtKey);
+        var key = Encoding.UTF8.GetBytes(_appSettings.Jwt.Key);
 
         var claims = new List<Claim>
         {
@@ -117,8 +118,8 @@ public sealed class AuthController(
         {
             Subject = new ClaimsIdentity(claims),
             Expires = DateTime.UtcNow.AddHours(request.RememberMe ? 168 : 1),
-            Issuer = configuration["Jwt:Issuer"] ?? "http://localhost:8080",
-            Audience = configuration["Jwt:Audience"] ?? "http://localhost:4200",
+            Issuer = _appSettings.Jwt.Issuer,
+            Audience = _appSettings.Jwt.Audience,
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
         };
 
@@ -132,7 +133,7 @@ public sealed class AuthController(
         var loginIp = HttpContext.Connection.RemoteIpAddress?.ToString();
 
         await commandBus.PublishAsync(
-            new RecordStaffLoginCommand(new StaffId(staff.AggregateId), loginTime, loginIp),
+            new RecordStaffLoginCommand(new StaffId(staff.AggregateId), loginTime, loginIp ?? string.Empty),
             cancellationToken);
 
         return Ok(new LoginResponse
@@ -210,15 +211,13 @@ public sealed class AuthController(
             });
         }
 
-        var bypassSignatureValidation = configuration.GetValue<bool>("Firebase:BypassSignatureValidation");
-
-        if (!bypassSignatureValidation)
+        if (!_appSettings.Firebase.BypassSignatureValidation)
         {
             var client = httpClientFactory.CreateClient();
-            var apiKey = configuration["Firebase:ApiKey"];
+            var signInUrl = _appSettings.Firebase.GetSignInUrl();
 
             var signInResponse = await client.PostAsJsonAsync(
-                $"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={apiKey}",
+                signInUrl,
                 new
                 {
                     email = staff.Email,
@@ -240,9 +239,10 @@ public sealed class AuthController(
 
             var signInData = await signInResponse.Content.ReadFromJsonAsync<FirebaseSignInResponse>(cancellationToken: cancellationToken);
             var idToken = signInData?.IdToken;
+            var updateUrl = _appSettings.Firebase.GetUpdateUrl();
 
             var updateResponse = await client.PostAsJsonAsync(
-                $"https://identitytoolkit.googleapis.com/v1/accounts:update?key={apiKey}",
+                updateUrl,
                 new
                 {
                     idToken = idToken,
@@ -308,15 +308,13 @@ public sealed class AuthController(
 
         if (staff != null)
         {
-            var bypassSignatureValidation = configuration.GetValue<bool>("Firebase:BypassSignatureValidation");
-
-            if (!bypassSignatureValidation)
+            if (!_appSettings.Firebase.BypassSignatureValidation)
             {
                 var client = httpClientFactory.CreateClient();
-                var apiKey = configuration["Firebase:ApiKey"];
+                var sendOobUrl = _appSettings.Firebase.GetSendOobCodeUrl();
 
                 var response = await client.PostAsJsonAsync(
-                    $"https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key={apiKey}",
+                    sendOobUrl,
                     new
                     {
                         requestType = "PASSWORD_RESET",
@@ -363,16 +361,15 @@ public sealed class AuthController(
     {
         logger.LogInformation("Finalizing password reset with token.");
 
-        var bypassSignatureValidation = configuration.GetValue<bool>("Firebase:BypassSignatureValidation");
         string? targetEmail = request.EmailOrStaffId;
 
-        if (!bypassSignatureValidation)
+        if (!_appSettings.Firebase.BypassSignatureValidation)
         {
             var client = httpClientFactory.CreateClient();
-            var apiKey = configuration["Firebase:ApiKey"];
+            var resetPasswordUrl = _appSettings.Firebase.GetResetPasswordUrl();
 
             var resetResponse = await client.PostAsJsonAsync(
-                $"https://identitytoolkit.googleapis.com/v1/accounts:resetPassword?key={apiKey}",
+                resetPasswordUrl,
                 new
                 {
                     oobCode = request.Token,
@@ -427,4 +424,3 @@ public sealed class AuthController(
         });
     }
 }
-

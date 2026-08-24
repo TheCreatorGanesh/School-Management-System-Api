@@ -1,4 +1,5 @@
 using Scalar.AspNetCore;
+using SchoolAdmissions.Core.Configuration;
 using SchoolAdmissions.Core.Exceptions;
 using SchoolAdmissions.Infrastructure.DI;
 using SchoolAdmissions.Infrastructure.Migrations;
@@ -8,6 +9,15 @@ using Microsoft.OpenApi;
 using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ── Configuration Binding ────────────────────────────────────────────────────
+builder.Services.Configure<AppSettings>(builder.Configuration);
+builder.Services.Configure<CorsOptions>(builder.Configuration.GetSection(CorsOptions.SectionName));
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
+builder.Services.Configure<FirebaseOptions>(builder.Configuration.GetSection(FirebaseOptions.SectionName));
+
+var appSettings = builder.Configuration.Get<AppSettings>() ?? new AppSettings();
+builder.Services.AddSingleton(appSettings);
 
 // ── Logging ──────────────────────────────────────────────────────────────────
 builder.Logging
@@ -24,7 +34,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins(appSettings.Cors.AllowedOrigins)
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials();
@@ -32,8 +42,7 @@ builder.Services.AddCors(options =>
 });
 
 // ── Authentication ───────────────────────────────────────────────────────────
-var jwtSection = builder.Configuration.GetSection("Jwt");
-var key = System.Text.Encoding.UTF8.GetBytes(jwtSection["Key"] ?? "StAcademicSchoolManagementSystemSecuredKey123!");
+var key = System.Text.Encoding.UTF8.GetBytes(appSettings.Jwt.Key);
 
 builder.Services.AddAuthentication(options =>
 {
@@ -48,11 +57,12 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ValidIssuer = jwtSection["Issuer"] ?? "http://localhost:8080",
-        ValidAudience = jwtSection["Audience"] ?? "http://localhost:4200",
+        ValidIssuer = appSettings.Jwt.Issuer,
+        ValidAudience = appSettings.Jwt.Audience,
         IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(key)
     };
 });
+
 
 // ── OpenAPI (built-in .NET 10 + Scalar UI) ───────────────────────────────────
 builder.Services.AddOpenApi(options =>
