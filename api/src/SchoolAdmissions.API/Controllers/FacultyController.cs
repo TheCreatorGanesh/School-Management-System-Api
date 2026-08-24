@@ -61,14 +61,12 @@ public sealed class FacultyController(
                 ? $"{parts[0][0]}{parts[^1]}_staff" 
                 : $"{cleanName}_staff";
 
-            var defaultPasswordHash = PasswordHasher.HashPassword("securePassword123");
             var staffId = StaffId.New;
 
             var createCommand = new CreateStaffCommand(
                 staffId,
                 employeeId: employeeId,
                 username: username,
-                passwordHash: defaultPasswordHash,
                 adminName: request.TeacherName,
                 adminEmail: request.TeacherEmail,
                 adminRole: request.TeacherRole,

@@ -28,7 +28,6 @@ public sealed class StaffReadModel
     public bool TwoFactorEnabled { get; set; }
     public DateTime? LastLogin { get; set; }
     public string? LastLoginIp { get; set; }
-    public string PasswordHash { get; set; } = string.Empty;
     public bool MustResetPassword { get; set; } = true;
 
     public bool EmailAlerts { get; set; }
@@ -49,7 +48,6 @@ public sealed class StaffReadModel
         AggregateId = id;
         EmployeeId = e.EmployeeId;
         Username = e.Username;
-        PasswordHash = e.PasswordHash;
         AdminName = e.AdminName;
         AdminEmail = e.AdminEmail;
         AdminRole = e.AdminRole;
@@ -94,7 +92,6 @@ public sealed class StaffReadModel
         IDomainEvent<StaffAggregate, StaffId, StaffPasswordChanged> domainEvent)
     {
         var e = domainEvent.AggregateEvent;
-        PasswordHash = e.PasswordHash;
         LastPasswordReset = e.LastPasswordReset;
         MustResetPassword = false;
     }

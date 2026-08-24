@@ -8,7 +8,6 @@ public sealed class CreateStaffCommand(
     StaffId aggregateId,
     string employeeId,
     string username,
-    string passwordHash,
     string adminName,
     string adminEmail,
     string adminRole,
@@ -27,7 +26,6 @@ public sealed class CreateStaffCommand(
 {
     public string EmployeeId { get; } = employeeId;
     public string Username { get; } = username;
-    public string PasswordHash { get; } = passwordHash;
     public string AdminName { get; } = adminName;
     public string AdminEmail { get; } = adminEmail;
     public string AdminRole { get; } = adminRole;
@@ -74,11 +72,9 @@ public sealed class UpdateStaffNotificationsCommand(
 
 public sealed class ChangePasswordCommand(
     StaffId aggregateId,
-    string passwordHash,
     string lastPasswordReset
 ) : Command<StaffAggregate, StaffId>(aggregateId)
 {
-    public string PasswordHash { get; } = passwordHash;
     public string LastPasswordReset { get; } = lastPasswordReset;
 }
 

@@ -13,7 +13,6 @@ public sealed class StaffAggregate
 {
     private string? _employeeId;
     private string? _username;
-    private string? _passwordHash;
     private string? _adminName;
     private string? _adminEmail;
     private string? _adminRole;
@@ -37,7 +36,6 @@ public sealed class StaffAggregate
     public void Create(
         string employeeId,
         string username,
-        string passwordHash,
         string adminName,
         string adminEmail,
         string adminRole,
@@ -58,14 +56,12 @@ public sealed class StaffAggregate
 
         ArgumentException.ThrowIfNullOrWhiteSpace(employeeId, nameof(employeeId));
         ArgumentException.ThrowIfNullOrWhiteSpace(username, nameof(username));
-        ArgumentException.ThrowIfNullOrWhiteSpace(passwordHash, nameof(passwordHash));
         ArgumentException.ThrowIfNullOrWhiteSpace(adminName, nameof(adminName));
         ArgumentException.ThrowIfNullOrWhiteSpace(adminEmail, nameof(adminEmail));
 
         Emit(new StaffCreated(
             EmployeeId: employeeId.Trim(),
             Username: username.Trim().ToLowerInvariant(),
-            PasswordHash: passwordHash,
             AdminName: adminName.Trim(),
             AdminEmail: adminEmail.Trim().ToLowerInvariant(),
             AdminRole: adminRole?.Trim() ?? string.Empty,
@@ -125,7 +121,6 @@ public sealed class StaffAggregate
         _isCreated = true;
         _employeeId = e.EmployeeId;
         _username = e.Username;
-        _passwordHash = e.PasswordHash;
         _adminName = e.AdminName;
         _adminEmail = e.AdminEmail;
         _adminRole = e.AdminRole;
@@ -158,20 +153,18 @@ public sealed class StaffAggregate
         _weeklySummary = e.WeeklySummary;
     }
 
-    public void ChangePassword(string passwordHash, string lastPasswordReset)
+    public void ChangePassword(string lastPasswordReset)
     {
         if (!_isCreated)
             throw new InvalidOperationException($"Staff member '{Id.Value}' has not been created yet.");
 
-        ArgumentException.ThrowIfNullOrWhiteSpace(passwordHash, nameof(passwordHash));
         ArgumentException.ThrowIfNullOrWhiteSpace(lastPasswordReset, nameof(lastPasswordReset));
 
-        Emit(new StaffPasswordChanged(passwordHash, lastPasswordReset));
+        Emit(new StaffPasswordChanged(lastPasswordReset));
     }
 
     public void Apply(StaffPasswordChanged e)
     {
-        _passwordHash = e.PasswordHash;
         _lastPasswordReset = e.LastPasswordReset;
         _mustResetPassword = false;
     }

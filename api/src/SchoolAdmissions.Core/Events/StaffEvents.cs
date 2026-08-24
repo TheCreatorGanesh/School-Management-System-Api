@@ -7,7 +7,6 @@ namespace SchoolAdmissions.Core.Events;
 public sealed record StaffCreated(
     string EmployeeId,
     string Username,
-    string PasswordHash,
     string AdminName,
     string AdminEmail,
     string AdminRole,
@@ -39,7 +38,6 @@ public sealed record StaffNotificationsUpdated(
 ) : IAggregateEvent<StaffAggregate, StaffId>;
 
 public sealed record StaffPasswordChanged(
-    string PasswordHash,
     string LastPasswordReset
 ) : IAggregateEvent<StaffAggregate, StaffId>;
 

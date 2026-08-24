@@ -17,7 +17,6 @@ public sealed class StaffAggregateTests
         var act = () => agg.Create(
             employeeId: "EDU-2026-1234",
             username: "test_staff",
-            passwordHash: "somehash",
             adminName: "Test Instructor",
             adminEmail: "test@academic.edu",
             adminRole: "Instructor",
@@ -44,7 +43,6 @@ public sealed class StaffAggregateTests
         agg.Create(
             employeeId: "EDU-2026-1234",
             username: "test_staff",
-            passwordHash: "somehash",
             adminName: "Test Instructor",
             adminEmail: "test@academic.edu",
             adminRole: "Instructor",
@@ -79,7 +77,6 @@ public sealed class StaffAggregateTests
         agg.Create(
             employeeId: "EDU-2026-1234",
             username: "test_staff",
-            passwordHash: "somehash",
             adminName: "Test Instructor",
             adminEmail: "test@academic.edu",
             adminRole: "Instructor",

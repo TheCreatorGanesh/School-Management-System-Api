@@ -16,7 +16,6 @@ public sealed class CreateStaffCommandHandler
         aggregate.Create(
             command.EmployeeId,
             command.Username,
-            command.PasswordHash,
             command.AdminName,
             command.AdminEmail,
             command.AdminRole,
@@ -81,7 +80,6 @@ public sealed class ChangePasswordCommandHandler
         CancellationToken cancellationToken)
     {
         aggregate.ChangePassword(
-            command.PasswordHash,
             command.LastPasswordReset
         );
         return Task.CompletedTask;

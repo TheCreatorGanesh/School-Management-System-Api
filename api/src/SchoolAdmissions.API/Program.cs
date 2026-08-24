@@ -17,6 +17,7 @@ builder.Logging
 
 // ── MVC ───────────────────────────────────────────────────────────────────────
 builder.Services.AddControllers();
+builder.Services.AddHttpClient();
 
 // ── CORS ─────────────────────────────────────────────────────────────────────
 builder.Services.AddCors(options =>

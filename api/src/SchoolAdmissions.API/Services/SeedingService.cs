@@ -30,13 +30,11 @@ public sealed class SeedingService(
                 logger.LogInformation("[SeedingService] Seeding default staff theonenftminter...");
 
                 var staffId = StaffId.New;
-                var passwordHash = PasswordHasher.HashPassword("securePassword123");
 
                 var createCommand = new CreateStaffCommand(
                     staffId,
                     employeeId: "EDU-2024-0082",
                     username: "theonenftminter",
-                    passwordHash: passwordHash,
                     adminName: "Dr. Elena Rodriguez",
                     adminEmail: "theonenftminter@gmail.com",
                     adminRole: "Senior Mathematics Faculty & Department Lead",

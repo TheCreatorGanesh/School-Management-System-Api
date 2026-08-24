@@ -18,7 +18,6 @@ CREATE TABLE IF NOT EXISTS staff (
     twofactorenabled BOOLEAN NOT NULL,
     lastlogin TIMESTAMPTZ NULL,
     lastloginip VARCHAR(128) NULL,
-    passwordhash VARCHAR(256) NOT NULL,
     emailalerts BOOLEAN NOT NULL,
     systemmessages BOOLEAN NOT NULL,
     weeklysummary BOOLEAN NOT NULL,
