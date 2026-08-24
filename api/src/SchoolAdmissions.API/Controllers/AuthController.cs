@@ -129,7 +129,7 @@ public sealed class AuthController(
         logger.LogInformation("Successful login for user: {Username}, Employee ID: {EmployeeId}", staff.Username, staff.EmployeeId);
 
         var loginTime = DateTimeOffset.UtcNow;
-        var loginIp = HttpContext.Connection.RemoteIpAddress?.ToString()
+        var loginIp = HttpContext.Connection.RemoteIpAddress?.ToString();
 
         await commandBus.PublishAsync(
             new RecordStaffLoginCommand(new StaffId(staff.EmployeeId), loginTime, loginIp),
