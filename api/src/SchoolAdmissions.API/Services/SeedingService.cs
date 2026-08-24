@@ -22,19 +22,19 @@ public sealed class SeedingService(
         try
         {
             var existingStaff = await queryProcessor.ProcessAsync(
-                new GetStaffProfileQuery("theonenftminter"),
+                new GetStaffProfileQuery("theonenftminter@gmail.com"),
                 cancellationToken);
 
             if (existingStaff == null)
             {
-                logger.LogInformation("[SeedingService] Seeding default staff theonenftminter...");
+                logger.LogInformation("[SeedingService] Seeding default staff theonenftminter@gmail.com...");
 
                 var staffId = StaffId.New;
 
                 var createCommand = new CreateStaffCommand(
                     staffId,
                     employeeId: "EDU-2024-0082",
-                    username: "theonenftminter",
+                    username: "theonenftminter@gmail.com",
                     name: "Dr. Elena Rodriguez",
                     email: "theonenftminter@gmail.com",
                     role: "Senior Mathematics Faculty & Department Lead",

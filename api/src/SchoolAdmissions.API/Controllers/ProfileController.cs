@@ -45,6 +45,7 @@ public sealed class ProfileController(
     public async Task<IActionResult> GetProfile(CancellationToken cancellationToken)
     {
         var username = GetCurrentUsername();
+        logger.LogInformation("Fetching profile for user: {Username}", username);
         var staff = await queryProcessor.ProcessAsync(new GetStaffProfileQuery(username), cancellationToken);
 
         if (staff == null)

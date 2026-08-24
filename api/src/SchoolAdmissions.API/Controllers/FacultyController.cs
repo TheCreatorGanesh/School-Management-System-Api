@@ -32,7 +32,7 @@ public sealed class FacultyController(
     /// Onboard a new faculty member.
     /// </summary>
     /// <remarks>
-    /// Processes onboarding details, generates a unique employee ID and staff username, 
+    /// Processes onboarding details, generates a unique employee ID, sets email as username, 
     /// hashes a default password, and creates the faculty record in the system.
     /// </remarks>
     /// <param name="request">The faculty onboarding request details.</param>
@@ -54,12 +54,8 @@ public sealed class FacultyController(
             var random = new Random();
             var employeeId = $"EDU-2026-{random.Next(1000, 9999)}";
 
-            // Generate Username: e.g. jsmith_staff from "Jane Smith"
-            var cleanName = request.TeacherName.Trim().ToLowerInvariant();
-            var parts = cleanName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            var username = parts.Length >= 2 
-                ? $"{parts[0][0]}{parts[^1]}_staff" 
-                : $"{cleanName}_staff";
+            // Treat email as username
+            var username = request.TeacherEmail.Trim().ToLowerInvariant();
 
             var staffId = StaffId.New;
 

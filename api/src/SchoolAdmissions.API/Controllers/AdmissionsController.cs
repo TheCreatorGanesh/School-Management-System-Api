@@ -24,7 +24,6 @@ namespace SchoolAdmissions.API.Controllers;
 [Produces("application/json")]
 public sealed partial class AdmissionsController(
     ICommandBus commandBus,
-    IQueryProcessor queryProcessor,
     ILogger<AdmissionsController> logger
 ) : ControllerBase
 {

@@ -23,6 +23,8 @@ public sealed class StaffAggregate
     private string? _lastPasswordReset;
     private bool _mustResetPassword = true;
 
+    public bool MustResetPassword => _mustResetPassword;
+
     private bool _emailAlerts;
     private bool _systemMessages;
     private bool _weeklySummary;
