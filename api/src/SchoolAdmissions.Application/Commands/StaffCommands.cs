@@ -21,7 +21,8 @@ public sealed class CreateStaffCommand(
     string? professionalBio = null,
     string? photoUrl = null,
     string status = "Active",
-    DateTimeOffset? onboardedAt = null
+    DateTimeOffset? onboardedAt = null,
+    bool mustResetPassword = true
 ) : Command<StaffAggregate, StaffId>(aggregateId)
 {
     public string EmployeeId { get; } = employeeId;
@@ -40,6 +41,7 @@ public sealed class CreateStaffCommand(
     public string? PhotoUrl { get; } = photoUrl;
     public string Status { get; } = status;
     public DateTimeOffset OnboardedAt { get; } = onboardedAt ?? DateTimeOffset.UtcNow;
+    public bool MustResetPassword { get; } = mustResetPassword;
 }
 
 public sealed class UpdateStaffProfileCommand(

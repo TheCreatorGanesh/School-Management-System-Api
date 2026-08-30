@@ -54,7 +54,8 @@ public sealed class StaffAggregate
         string? professionalBio,
         string? photoUrl,
         string status,
-        DateTimeOffset onboardedAt)
+        DateTimeOffset onboardedAt,
+        bool mustResetPassword = true)
     {
         if (_isCreated)
             throw new InvalidOperationException($"Staff member '{Id.Value}' is already created.");
@@ -80,7 +81,8 @@ public sealed class StaffAggregate
             ProfessionalBio: professionalBio?.Trim(),
             PhotoUrl: photoUrl?.Trim(),
             Status: status?.Trim() ?? "Active",
-            OnboardedAt: onboardedAt
+            OnboardedAt: onboardedAt,
+            MustResetPassword: mustResetPassword
         ));
     }
 
@@ -133,6 +135,7 @@ public sealed class StaffAggregate
         _dept = e.Dept;
         _twoFactorEnabled = e.TwoFactorEnabled;
         _lastPasswordReset = e.LastPasswordReset;
+        _mustResetPassword = e.MustResetPassword;
         _emailAlerts = e.EmailAlerts;
         _systemMessages = e.SystemMessages;
         _weeklySummary = e.WeeklySummary;

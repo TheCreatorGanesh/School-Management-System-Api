@@ -56,7 +56,7 @@ public sealed class StaffReadModel
         Dept = e.Dept;
         TwoFactorEnabled = e.TwoFactorEnabled;
         LastPasswordReset = e.LastPasswordReset;
-        MustResetPassword = true;
+        MustResetPassword = e.MustResetPassword;
         EmailAlerts = e.EmailAlerts;
         SystemMessages = e.SystemMessages;
         WeeklySummary = e.WeeklySummary;

@@ -29,7 +29,8 @@ public sealed class CreateStaffCommandHandler
             command.ProfessionalBio,
             command.PhotoUrl,
             command.Status,
-            command.OnboardedAt
+            command.OnboardedAt,
+            command.MustResetPassword
         );
         return Task.CompletedTask;
     }

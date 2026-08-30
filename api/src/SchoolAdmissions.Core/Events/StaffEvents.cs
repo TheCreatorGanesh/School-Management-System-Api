@@ -20,7 +20,8 @@ public sealed record StaffCreated(
     string? ProfessionalBio,
     string? PhotoUrl,
     string Status,
-    DateTimeOffset OnboardedAt
+    DateTimeOffset OnboardedAt,
+    bool MustResetPassword = true
 ) : IAggregateEvent<StaffAggregate, StaffId>;
 
 public sealed record StaffProfileUpdated(
