@@ -201,7 +201,7 @@ If you want to run the API outside Docker but connect to the Docker PostgreSQL c
    ```json
    {
      "ConnectionStrings": {
-       "PostgreSQL": "Host=localhost;Database=SchoolAdmissionDb;Username=postgres;Password=yoursecurepassword"
+       "PostgreSQL": "Host=localhost;Database=SchoolManagement;Username=postgres;Password=yoursecurepassword"
      }
    }
    ```

@@ -13,7 +13,7 @@ public sealed class AppSettingsTests
         {
             ConnectionStrings = new ConnectionStringsOptions
             {
-                PostgreSQL = "Host=localhost;Port=5432;Database=SchoolAdmissionDb;Username=postgres;Password=secret"
+                PostgreSQL = "Host=localhost;Port=5432;Database=SchoolManagement;Username=postgres;Password=secret"
             },
             Firebase = new FirebaseOptions
             {

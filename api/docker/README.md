@@ -40,7 +40,7 @@ Then run the API locally from the project root:
 ```bash
 cd api/src/SchoolAdmissions.API
 export ASPNETCORE_ENVIRONMENT=Development
-export ConnectionStrings__PostgreSQL="Host=localhost;Port=5432;Database=SchoolAdmissionDb;Username=postgres;Password=YourSecurePassword123!"
+export ConnectionStrings__PostgreSQL="Host=localhost;Port=5432;Database=SchoolManagement;Username=postgres;Password=YourSecurePassword123!"
 
 dotnet run
 ```
@@ -48,7 +48,7 @@ dotnet run
 If you use PowerShell on Windows, set the connection string with:
 
 ```powershell
-$env:ConnectionStrings__PostgreSQL = "Host=localhost;Port=5432;Database=SchoolAdmissionDb;Username=postgres;Password=YourSecurePassword123!"
+$env:ConnectionStrings__PostgreSQL = "Host=localhost;Port=5432;Database=SchoolManagement;Username=postgres;Password=YourSecurePassword123!"
 ```
 
 ### Persisting environment values
@@ -58,7 +58,7 @@ If you do not want to export the variables every time, use one of these methods:
 - Add them to your shell startup file (`~/.zshrc` or `~/.bashrc`):
   ```bash
   export ASPNETCORE_ENVIRONMENT=Development
-  export ConnectionStrings__PostgreSQL="Host=localhost;Port=5432;Database=SchoolAdmissionDb;Username=postgres;Password=YourSecurePassword123!"
+  export ConnectionStrings__PostgreSQL="Host=localhost;Port=5432;Database=SchoolManagement;Username=postgres;Password=YourSecurePassword123!"
   ```
   After restarting your terminal, `dotnet run` will inherit these values automatically.
 
@@ -87,13 +87,13 @@ docker build -f api/docker/Dockerfile -t schooladmissions-api:latest .
 docker run -d \
   --name schooladmissions-db \
   -e POSTGRES_PASSWORD=YourSecurePassword123! \
-  -e POSTGRES_DB=SchoolAdmissionDb \
+  -e POSTGRES_DB=SchoolManagement \
   -p 5432:5432 \
   postgres:16-alpine
 
 docker run -d \
   --name schooladmissions-api \
-  -e ConnectionStrings__PostgreSQL="Host=host.docker.internal;Port=5432;Database=SchoolAdmissionDb;Username=postgres;Password=YourSecurePassword123!" \
+  -e ConnectionStrings__PostgreSQL="Host=host.docker.internal;Port=5432;Database=SchoolManagement;Username=postgres;Password=YourSecurePassword123!" \
   -p 8080:8080 \
   schooladmissions-api:latest
 ```
@@ -107,7 +107,7 @@ docker run -d \
 ### Database
 - **Host**: localhost
 - **Port**: 5432
-- **Database**: SchoolAdmissionDb
+- **Database**: SchoolManagement
 - **Username**: postgres
 - **Password**: YourSecurePassword123!
 
