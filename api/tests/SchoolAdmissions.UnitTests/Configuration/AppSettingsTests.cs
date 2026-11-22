@@ -15,6 +15,10 @@ public sealed class AppSettingsTests
             {
                 PostgreSQL = "Host=localhost;Port=5432;Database=SchoolManagement;Username=postgres;Password=secret"
             },
+            Jwt = new JwtOptions
+            {
+                Key = "TestSecretKeyForTestingPurposes123!"
+            },
             Firebase = new FirebaseOptions
             {
                 ProjectId = "school-management-system-a4db0",

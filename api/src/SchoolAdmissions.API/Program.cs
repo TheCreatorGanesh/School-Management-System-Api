@@ -8,6 +8,9 @@ using SchoolAdmissions.Core.Exceptions;
 using SchoolAdmissions.Infrastructure.DI;
 using SchoolAdmissions.Infrastructure.Migrations;
 
+// ── Load .env file if present ────────────────────────────────────────────────
+LoadDotEnv();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // ── Configuration Binding ────────────────────────────────────────────────────
@@ -281,3 +284,45 @@ app.MapGet("/health", (ILogger<Program> logger) =>
 }).WithName("HealthCheck").WithTags("Infrastructure").WithSummary("Get service health status").WithDescription("Checks database connectivity and EventFlow infrastructure initialization, returning detailed dependencies status.");
 
 app.Run();
+
+// ── Environment Helpers ───────────────────────────────────────────────────────
+static void LoadDotEnv()
+{
+    var candidates = new[]
+    {
+        Path.Combine(Directory.GetCurrentDirectory(), ".env"),
+        Path.Combine(AppContext.BaseDirectory, ".env"),
+        Path.Combine(Directory.GetCurrentDirectory(), "..", ".env"),
+        Path.Combine(Directory.GetCurrentDirectory(), "..", "..", ".env"),
+        Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "..", ".env")
+    };
+
+    foreach (var path in candidates)
+    {
+        if (File.Exists(path))
+        {
+            foreach (var line in File.ReadAllLines(path))
+            {
+                var trimmed = line.Trim();
+                if (string.IsNullOrWhiteSpace(trimmed) || trimmed.StartsWith('#'))
+                    continue;
+
+                var separatorIndex = trimmed.IndexOf('=');
+                if (separatorIndex > 0)
+                {
+                    var key = trimmed[..separatorIndex].Trim();
+                    var val = trimmed[(separatorIndex + 1)..].Trim();
+                    if ((val.StartsWith('"') && val.EndsWith('"')) || (val.StartsWith('\'') && val.EndsWith('\'')))
+                    {
+                        val = val[1..^1];
+                    }
+                    if (!string.IsNullOrEmpty(key))
+                    {
+                        Environment.SetEnvironmentVariable(key, val);
+                    }
+                }
+            }
+            break;
+        }
+    }
+}

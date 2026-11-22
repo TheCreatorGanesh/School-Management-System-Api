@@ -111,7 +111,7 @@ public sealed class JwtOptions
 {
     public const string SectionName = "Jwt";
 
-    private string _key = "StAcademicSchoolManagementSystemSecuredKey123!";
+    private string _key = string.Empty;
     private string _issuer = "http://localhost:8080";
     private string _audience = "http://localhost:4200";
 

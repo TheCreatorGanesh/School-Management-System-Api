@@ -4,7 +4,7 @@ public static class DefaultStaffConstants
 {
     public const string EmployeeId = "EDU-2024-0082";
     public const string Email = "test@rest.com";
-    public const string Username = "test@rest.com";
+    public const string Username = "erodriguez_staff";
     public const string Name = "Dr. Elena Rodriguez";
     public const string Role = "Senior Mathematics Faculty & Department Lead";
     public const string Phone = "#1145";
