@@ -12,6 +12,7 @@ All GitHub Actions workflows in `.github/workflows/` are **100% configuration-dr
 | **Code Formatting** | `code-formatting.yml` | PR to `main`, push to `main`, manual | Enforces `dotnet format --verify-no-changes` |
 | **Security & Compliance** | `security.yml` | PR to `main`, push to `main`, weekly cron, manual | Runs Gitleaks secret scanning, NuGet CVE audit, and CodeQL SAST analysis |
 | **Periodic Library Update** | `dependency-update.yml` | Weekly cron, manual | Upgrades NuGet dependencies via `dotnet-outdated`, runs tests, and opens an automated PR |
+| **Release Drafter** | `release-drafter.yml` | PR, push to `main`, manual | Auto-labels PRs and maintains a Draft GitHub Release with categorized changelog notes |
 
 ---
 
@@ -64,11 +65,17 @@ Add these under **GitHub Repository → Settings → Secrets and variables → A
 | `DEPENDENCY_UPDATE_COMMIT_MESSAGE` | `chore(deps): periodic NuGet packages update` | Commit message for automated dependency update PRs |
 | `DEPENDENCY_UPDATE_TITLE` | `chore(deps): periodic NuGet packages update` | PR title for automated dependency update PRs |
 
+### 6. Release Drafter (`release-drafter.yml`)
+
+| Variable | Value | Description |
+| :--- | :--- | :--- |
+| `RELEASE_DRAFTER_CONFIG` | `release-drafter.yml` | Config filename inside `.github/` |
+
 ---
 
 ## 🚀 Quick CLI Setup
 
-To provision all 20 Repository Variables via GitHub CLI (`gh`):
+To provision all 21 Repository Variables via GitHub CLI (`gh`):
 
 ```bash
 gh variable set RUNNER_OS --body "ubuntu-latest"
@@ -91,4 +98,5 @@ gh variable set CODEQL_CATEGORY --body "/language:csharp"
 gh variable set DEPENDENCY_UPDATE_BRANCH --body "chore/update-nuget-dependencies"
 gh variable set DEPENDENCY_UPDATE_COMMIT_MESSAGE --body "chore(deps): periodic NuGet packages update"
 gh variable set DEPENDENCY_UPDATE_TITLE --body "chore(deps): periodic NuGet packages update"
+gh variable set RELEASE_DRAFTER_CONFIG --body "release-drafter.yml"
 ```
