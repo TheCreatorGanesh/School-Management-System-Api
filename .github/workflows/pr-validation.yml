@@ -6,6 +6,21 @@ on:
       - main
   workflow_dispatch:
 
+env:
+  DOTNET_VERSION: ${{ vars.DOTNET_VERSION }}
+  SOLUTION_FILE: ${{ vars.SOLUTION_FILE }}
+  BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION }}
+  UNIT_TEST_PROJECT: ${{ vars.UNIT_TEST_PROJECT }}
+  COVERLET_SETTINGS: ${{ vars.COVERLET_SETTINGS }}
+  TEST_RESULTS_DIR: ${{ vars.TEST_RESULTS_DIR }}
+  COVERAGE_FILE_NAME: ${{ vars.COVERAGE_FILE_NAME }}
+  COVERAGE_REPORT_DIR: ${{ vars.COVERAGE_REPORT_DIR }}
+  COVERAGE_ASSEMBLY_FILTERS: ${{ vars.COVERAGE_ASSEMBLY_FILTERS }}
+  COVERAGE_CLASS_FILTERS: ${{ vars.COVERAGE_CLASS_FILTERS }}
+  COVERAGE_THRESHOLD: ${{ vars.COVERAGE_THRESHOLD }}
+  COVERAGE_ARTIFACT_NAME: ${{ vars.COVERAGE_ARTIFACT_NAME }}
+  ARTIFACT_RETENTION_DAYS: ${{ vars.ARTIFACT_RETENTION_DAYS }}
+
 permissions:
   contents: read
   pull-requests: write
@@ -13,8 +28,8 @@ permissions:
 
 jobs:
   validate-and-coverage:
-    name: Test & Code Coverage (>= 90%)
-    runs-on: ubuntu-latest
+    name: Test & Code Coverage (>= ${{ vars.COVERAGE_THRESHOLD }}%)
+    runs-on: ${{ vars.RUNNER_OS }}
 
     steps:
       - name: Checkout repository
@@ -23,56 +38,57 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Install ReportGenerator global tool
         run: |
           dotnet tool install --global dotnet-reportgenerator-globaltool || dotnet tool update --global dotnet-reportgenerator-globaltool
 
       - name: Restore dependencies
-        run: dotnet restore api/SchoolAdmissions.slnx
+        run: dotnet restore "${{ env.SOLUTION_FILE }}"
 
       - name: Build solution
-        run: dotnet build api/SchoolAdmissions.slnx --no-restore --configuration Release
+        run: dotnet build "${{ env.SOLUTION_FILE }}" --no-restore --configuration "${{ env.BUILD_CONFIGURATION }}"
 
       - name: Run unit tests with code coverage
         run: |
-          dotnet test api/tests/SchoolAdmissions.UnitTests/SchoolAdmissions.UnitTests.csproj \
+          dotnet test "${{ env.UNIT_TEST_PROJECT }}" \
             --no-build \
-            --configuration Release \
-            --settings api/coverlet.runsettings \
+            --configuration "${{ env.BUILD_CONFIGURATION }}" \
+            --settings "${{ env.COVERLET_SETTINGS }}" \
             --collect:"XPlat Code Coverage" \
-            --results-directory ./TestResults
+            --results-directory "${{ env.TEST_RESULTS_DIR }}"
 
       - name: Generate coverage report
         run: |
           reportgenerator \
-            "-reports:./TestResults/**/coverage.cobertura.xml" \
-            "-targetdir:./CoverageReport" \
+            "-reports:${{ env.TEST_RESULTS_DIR }}/**/${{ env.COVERAGE_FILE_NAME }}" \
+            "-targetdir:${{ env.COVERAGE_REPORT_DIR }}" \
             "-reporttypes:JsonSummary;HtmlInline;TextSummary" \
-            "-assemblyfilters:+SchoolAdmissions.*" \
-            "-classfilters:-Microsoft.AspNetCore.OpenApi.Generated.*"
+            "-assemblyfilters:${{ env.COVERAGE_ASSEMBLY_FILTERS }}" \
+            "-classfilters:${{ env.COVERAGE_CLASS_FILTERS }}"
 
-      - name: Check code coverage threshold (>= 90%)
+      - name: Check code coverage threshold
         id: check_coverage
         run: |
-          if [ ! -f "./CoverageReport/Summary.json" ]; then
+          SUMMARY_JSON="${COVERAGE_REPORT_DIR}/Summary.json"
+          if [ ! -f "$SUMMARY_JSON" ]; then
             echo "::error::Coverage report Summary.json was not generated."
             exit 1
           fi
 
-          LINE_COVERAGE=$(jq -r '.summary.linecoverage // 0' ./CoverageReport/Summary.json)
-          COVERED_LINES=$(jq -r '.summary.coveredlines // 0' ./CoverageReport/Summary.json)
-          COVERABLE_LINES=$(jq -r '.summary.coverablelines // 0' ./CoverageReport/Summary.json)
-          BRANCH_COVERAGE=$(jq -r '.summary.branchcoverage // 0' ./CoverageReport/Summary.json)
-          REQUIRED_THRESHOLD=90.0
+          LINE_COVERAGE=$(jq -r '.summary.linecoverage // 0' "$SUMMARY_JSON")
+          COVERED_LINES=$(jq -r '.summary.coveredlines // 0' "$SUMMARY_JSON")
+          COVERABLE_LINES=$(jq -r '.summary.coverablelines // 0' "$SUMMARY_JSON")
+          BRANCH_COVERAGE=$(jq -r '.summary.branchcoverage // 0' "$SUMMARY_JSON")
+          REQUIRED_THRESHOLD="${COVERAGE_THRESHOLD}"
 
           echo "Line Coverage: ${LINE_COVERAGE}%"
           echo "Covered Lines: ${COVERED_LINES} / ${COVERABLE_LINES}"
           echo "Branch Coverage: ${BRANCH_COVERAGE}%"
           echo "Required Minimum Threshold: ${REQUIRED_THRESHOLD}%"
 
-          # Evaluate if line coverage meets the 90% requirement
+          # Evaluate if line coverage meets the required threshold
           IS_PASSED=$(awk -v cov="$LINE_COVERAGE" -v req="$REQUIRED_THRESHOLD" 'BEGIN {print (cov >= req ? "true" : "false")}')
 
           # Write summary to GitHub Step Summary
@@ -80,9 +96,9 @@ jobs:
             echo "## 📊 Pull Request Code Coverage Summary"
             echo ""
             if [ "$IS_PASSED" = "true" ]; then
-              echo "✅ **All tests passed and code coverage meets the 90% threshold requirement.**"
+              echo "✅ **All tests passed and code coverage meets the ${REQUIRED_THRESHOLD}% threshold requirement.**"
             else
-              echo "❌ **Code coverage failed! Line coverage (${LINE_COVERAGE}%) is below the required 90% threshold.**"
+              echo "❌ **Code coverage failed! Line coverage (${LINE_COVERAGE}%) is below the required ${REQUIRED_THRESHOLD}% threshold.**"
             fi
             echo ""
             echo "| Metric | Value | Required | Status |"
@@ -106,6 +122,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: code-coverage-report
-          path: ./CoverageReport
-          retention-days: 14
+          name: ${{ env.COVERAGE_ARTIFACT_NAME }}
+          path: ${{ env.COVERAGE_REPORT_DIR }}
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
