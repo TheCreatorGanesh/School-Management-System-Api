@@ -15,6 +15,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  DOTNET_VERSION: ${{ vars.DOTNET_VERSION }}
+  SOLUTION_FILE: ${{ vars.SOLUTION_FILE }}
+  BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION }}
+  CODEQL_LANGUAGES: ${{ vars.CODEQL_LANGUAGES }}
+  CODEQL_CATEGORY: ${{ vars.CODEQL_CATEGORY }}
+
 permissions:
   contents: read
   security-events: write
@@ -22,7 +29,7 @@ permissions:
 jobs:
   secret-scan:
     name: Secret Scanning (Gitleaks)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_OS }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -36,7 +43,7 @@ jobs:
 
   nuget-vulnerability-audit:
     name: NuGet Dependency Audit
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_OS }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -44,15 +51,15 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Restore dependencies
-        run: dotnet restore api/SchoolAdmissions.slnx
+        run: dotnet restore "${{ env.SOLUTION_FILE }}"
 
       - name: Check for Known Vulnerabilities (CVEs)
         run: |
           echo "### 🛡️ NuGet Dependency Vulnerability Check" >> "$GITHUB_STEP_SUMMARY"
-          AUDIT_OUTPUT=$(dotnet list api/SchoolAdmissions.slnx package --vulnerable --include-transitive)
+          AUDIT_OUTPUT=$(dotnet list "${{ env.SOLUTION_FILE }}" package --vulnerable --include-transitive)
           echo "$AUDIT_OUTPUT"
 
           if echo "$AUDIT_OUTPUT" | grep -i "has the following vulnerable packages"; then
@@ -68,7 +75,7 @@ jobs:
 
   codeql-analysis:
     name: CodeQL SAST Analysis
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_OS }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -76,20 +83,20 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
-          languages: csharp
+          languages: ${{ env.CODEQL_LANGUAGES }}
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Restore dependencies
-        run: dotnet restore api/SchoolAdmissions.slnx
+        run: dotnet restore "${{ env.SOLUTION_FILE }}"
 
       - name: Build solution for CodeQL analysis
-        run: dotnet build api/SchoolAdmissions.slnx --configuration Release --no-restore
+        run: dotnet build "${{ env.SOLUTION_FILE }}" --configuration "${{ env.BUILD_CONFIGURATION }}" --no-restore
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
         with:
-          category: '/language:csharp'
+          category: ${{ env.CODEQL_CATEGORY }}
