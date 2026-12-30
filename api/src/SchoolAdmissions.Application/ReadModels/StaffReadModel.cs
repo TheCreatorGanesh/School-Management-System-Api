@@ -14,20 +14,23 @@ public sealed class StaffReadModel
       IReadModel,
       IAmReadModelFor<StaffAggregate, StaffId, StaffCreated>,
       IAmReadModelFor<StaffAggregate, StaffId, StaffProfileUpdated>,
-      IAmReadModelFor<StaffAggregate, StaffId, StaffNotificationsUpdated>
+      IAmReadModelFor<StaffAggregate, StaffId, StaffNotificationsUpdated>,
+      IAmReadModelFor<StaffAggregate, StaffId, StaffPasswordChanged>,
+      IAmReadModelFor<StaffAggregate, StaffId, StaffLoggedIn>
 {
     public string EmployeeId { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;
-    public string AdminName { get; set; } = string.Empty;
-    public string AdminEmail { get; set; } = string.Empty;
-    public string AdminRole { get; set; } = string.Empty;
-    public string AdminPhone { get; set; } = string.Empty;
-    public string AdminDept { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string Dept { get; set; } = string.Empty;
     public string LastPasswordReset { get; set; } = string.Empty;
     public bool TwoFactorEnabled { get; set; }
     public DateTime? LastLogin { get; set; }
     public string? LastLoginIp { get; set; }
-    public string PasswordHash { get; set; } = string.Empty;
+    public bool MustResetPassword { get; set; } = true;
+
     public bool EmailAlerts { get; set; }
     public bool SystemMessages { get; set; }
     public bool WeeklySummary { get; set; }
@@ -46,14 +49,14 @@ public sealed class StaffReadModel
         AggregateId = id;
         EmployeeId = e.EmployeeId;
         Username = e.Username;
-        PasswordHash = e.PasswordHash;
-        AdminName = e.AdminName;
-        AdminEmail = e.AdminEmail;
-        AdminRole = e.AdminRole;
-        AdminPhone = e.AdminPhone;
-        AdminDept = e.AdminDept;
+        Name = e.Name;
+        Email = e.Email;
+        Role = e.Role;
+        Phone = e.Phone;
+        Dept = e.Dept;
         TwoFactorEnabled = e.TwoFactorEnabled;
         LastPasswordReset = e.LastPasswordReset;
+        MustResetPassword = e.MustResetPassword;
         EmailAlerts = e.EmailAlerts;
         SystemMessages = e.SystemMessages;
         WeeklySummary = e.WeeklySummary;
@@ -61,6 +64,7 @@ public sealed class StaffReadModel
         PhotoUrl = e.PhotoUrl;
         Status = e.Status;
         OnboardedAt = e.OnboardedAt.UtcDateTime;
+        StampTimes(isCreate: true);
     }
 
     public void Apply(
@@ -68,11 +72,12 @@ public sealed class StaffReadModel
         IDomainEvent<StaffAggregate, StaffId, StaffProfileUpdated> domainEvent)
     {
         var e = domainEvent.AggregateEvent;
-        AdminName = e.AdminName;
-        AdminEmail = e.AdminEmail;
-        AdminRole = e.AdminRole;
-        AdminPhone = e.AdminPhone;
-        AdminDept = e.AdminDept;
+        Name = e.Name;
+        Email = e.Email;
+        Role = e.Role;
+        Phone = e.Phone;
+        Dept = e.Dept;
+        StampTimes(isCreate: false);
     }
 
     public void Apply(
@@ -83,5 +88,35 @@ public sealed class StaffReadModel
         EmailAlerts = e.EmailAlerts;
         SystemMessages = e.SystemMessages;
         WeeklySummary = e.WeeklySummary;
+        StampTimes(isCreate: false);
+    }
+
+    public void Apply(
+        IReadModelContext context,
+        IDomainEvent<StaffAggregate, StaffId, StaffPasswordChanged> domainEvent)
+    {
+        var e = domainEvent.AggregateEvent;
+        LastPasswordReset = e.LastPasswordReset;
+        MustResetPassword = false;
+        StampTimes(isCreate: false);
+    }
+
+    public void Apply(
+        IReadModelContext context,
+        IDomainEvent<StaffAggregate, StaffId, StaffLoggedIn> domainEvent)
+    {
+        var e = domainEvent.AggregateEvent;
+        LastLogin = e.LoginTime.UtcDateTime;
+        LastLoginIp = e.LoginIp;
+        StampTimes(isCreate: false);
+    }
+
+    private void StampTimes(bool isCreate)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (isCreate && CreateTime == default)
+            CreateTime = now;
+        UpdatedTime = now;
     }
 }
+

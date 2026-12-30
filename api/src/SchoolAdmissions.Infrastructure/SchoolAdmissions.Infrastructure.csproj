@@ -1,14 +1,8 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\SchoolAdmissions.Core\SchoolAdmissions.Core.csproj" />
     <ProjectReference Include="..\SchoolAdmissions.Application\SchoolAdmissions.Application.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="EventFlow" Version="0.85.5" />
-    <PackageReference Include="EventFlow.AspNetCore" Version="0.85.5" />
-    <PackageReference Include="EventFlow.PostgreSql" Version="0.85.5" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -34,6 +34,14 @@ public sealed class ClassReadModel
         StudentCount = e.StudentCount;
         ScheduleTime = e.ScheduleTime;
         Room = e.Room;
-        ScheduleDays = e.ScheduleDays;
+        StampTimes(isCreate: true);
+    }
+
+    private void StampTimes(bool isCreate)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (isCreate && CreateTime == default)
+            CreateTime = now;
+        UpdatedTime = now;
     }
 }

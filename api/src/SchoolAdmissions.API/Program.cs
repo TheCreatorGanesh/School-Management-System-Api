@@ -1,13 +1,26 @@
+using EventFlow.PostgreSql;
+using EventFlow.PostgreSql.EventStores;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.OpenApi;
 using Scalar.AspNetCore;
+using SchoolAdmissions.Core.Configuration;
 using SchoolAdmissions.Core.Exceptions;
 using SchoolAdmissions.Infrastructure.DI;
 using SchoolAdmissions.Infrastructure.Migrations;
-using EventFlow.PostgreSql;
-using EventFlow.PostgreSql.EventStores;
-using Microsoft.OpenApi;
-using Microsoft.AspNetCore.Authorization;
+
+// ── Load .env file if present ────────────────────────────────────────────────
+LoadDotEnv();
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ── Configuration Binding ────────────────────────────────────────────────────
+builder.Services.Configure<AppSettings>(builder.Configuration);
+builder.Services.Configure<CorsOptions>(builder.Configuration.GetSection(CorsOptions.SectionName));
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
+builder.Services.Configure<FirebaseOptions>(builder.Configuration.GetSection(FirebaseOptions.SectionName));
+
+var appSettings = builder.Configuration.Get<AppSettings>() ?? new AppSettings();
+builder.Services.AddSingleton(appSettings);
 
 // ── Logging ──────────────────────────────────────────────────────────────────
 builder.Logging
@@ -17,13 +30,14 @@ builder.Logging
 
 // ── MVC ───────────────────────────────────────────────────────────────────────
 builder.Services.AddControllers();
+builder.Services.AddHttpClient();
 
 // ── CORS ─────────────────────────────────────────────────────────────────────
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins(appSettings.Cors.AllowedOrigins)
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials();
@@ -31,8 +45,7 @@ builder.Services.AddCors(options =>
 });
 
 // ── Authentication ───────────────────────────────────────────────────────────
-var jwtSection = builder.Configuration.GetSection("Jwt");
-var key = System.Text.Encoding.UTF8.GetBytes(jwtSection["Key"] ?? "StAcademicSchoolManagementSystemSecuredKey123!");
+var key = System.Text.Encoding.UTF8.GetBytes(appSettings.Jwt.Key);
 
 builder.Services.AddAuthentication(options =>
 {
@@ -47,11 +60,12 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ValidIssuer = jwtSection["Issuer"] ?? "http://localhost:8080",
-        ValidAudience = jwtSection["Audience"] ?? "http://localhost:4200",
+        ValidIssuer = appSettings.Jwt.Issuer,
+        ValidAudience = appSettings.Jwt.Audience,
         IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(key)
     };
 });
+
 
 // ── OpenAPI (built-in .NET 10 + Scalar UI) ───────────────────────────────────
 builder.Services.AddOpenApi(options =>
@@ -113,7 +127,7 @@ builder.Services.AddSwaggerGen();
 //   • PostgreSQL event store (the ONLY infrastructure dependency)
 //   • All aggregates, events, commands, handlers, read models
 //   • Bridges ICommandBus + IQueryProcessor into ASP.NET Core DI
-builder.Services.AddSchoolAdmissionsEventFlow(builder.Configuration);
+builder.Services.AddSchoolAdmissionsEventFlow(appSettings);
 
 // ── Run PostgreSQL schema migration before server starts serving requests ─────
 builder.Services.AddHostedService<DatabaseMigratorService>();
@@ -137,9 +151,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(options =>
     {
         // This line changes the browser tab name
-        options.DocumentTitle = "🎓 School Admissions API"; 
+        options.DocumentTitle = "🎓 School Admissions API";
         // Point Swagger to the .NET 9+ OpenAPI JSON endpoint
-        options.SwaggerEndpoint("/openapi/v1.json",  "v1");
+        options.SwaggerEndpoint("/openapi/v1.json", "v1");
     });
 }
 
@@ -188,7 +202,7 @@ app.MapGet("/health", (ILogger<Program> logger) =>
         {
             var commandBus = app.Services.GetRequiredService<EventFlow.ICommandBus>();
             var queryProcessor = app.Services.GetRequiredService<EventFlow.Queries.IQueryProcessor>();
-            
+
             if (commandBus != null && queryProcessor != null)
             {
                 dependencies["eventFlow"] = "Initialized";
@@ -203,7 +217,7 @@ app.MapGet("/health", (ILogger<Program> logger) =>
         {
             logger.LogError(efEx, "[HealthCheck] EventFlow verification failed");
             dependencies["eventFlow"] = $"Failed: {efEx.Message}";
-            
+
             return Results.Json(new
             {
                 status = "Unhealthy",
@@ -257,7 +271,7 @@ app.MapGet("/health", (ILogger<Program> logger) =>
     catch (Exception ex)
     {
         logger.LogError(ex, "[HealthCheck] Unhandled exception in health check endpoint");
-        
+
         return Results.Json(new
         {
             status = "Error",
@@ -270,3 +284,45 @@ app.MapGet("/health", (ILogger<Program> logger) =>
 }).WithName("HealthCheck").WithTags("Infrastructure").WithSummary("Get service health status").WithDescription("Checks database connectivity and EventFlow infrastructure initialization, returning detailed dependencies status.");
 
 app.Run();
+
+// ── Environment Helpers ───────────────────────────────────────────────────────
+static void LoadDotEnv()
+{
+    var candidates = new[]
+    {
+        Path.Combine(Directory.GetCurrentDirectory(), ".env"),
+        Path.Combine(AppContext.BaseDirectory, ".env"),
+        Path.Combine(Directory.GetCurrentDirectory(), "..", ".env"),
+        Path.Combine(Directory.GetCurrentDirectory(), "..", "..", ".env"),
+        Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "..", ".env")
+    };
+
+    foreach (var path in candidates)
+    {
+        if (File.Exists(path))
+        {
+            foreach (var line in File.ReadAllLines(path))
+            {
+                var trimmed = line.Trim();
+                if (string.IsNullOrWhiteSpace(trimmed) || trimmed.StartsWith('#'))
+                    continue;
+
+                var separatorIndex = trimmed.IndexOf('=');
+                if (separatorIndex > 0)
+                {
+                    var key = trimmed[..separatorIndex].Trim();
+                    var val = trimmed[(separatorIndex + 1)..].Trim();
+                    if ((val.StartsWith('"') && val.EndsWith('"')) || (val.StartsWith('\'') && val.EndsWith('\'')))
+                    {
+                        val = val[1..^1];
+                    }
+                    if (!string.IsNullOrEmpty(key))
+                    {
+                        Environment.SetEnvironmentVariable(key, val);
+                    }
+                }
+            }
+            break;
+        }
+    }
+}

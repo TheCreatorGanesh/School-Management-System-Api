@@ -16,12 +16,11 @@ public sealed class CreateStaffCommandHandler
         aggregate.Create(
             command.EmployeeId,
             command.Username,
-            command.PasswordHash,
-            command.AdminName,
-            command.AdminEmail,
-            command.AdminRole,
-            command.AdminPhone,
-            command.AdminDept,
+            command.Name,
+            command.Email,
+            command.Role,
+            command.Phone,
+            command.Dept,
             command.TwoFactorEnabled,
             command.LastPasswordReset,
             command.EmailAlerts,
@@ -30,7 +29,8 @@ public sealed class CreateStaffCommandHandler
             command.ProfessionalBio,
             command.PhotoUrl,
             command.Status,
-            command.OnboardedAt
+            command.OnboardedAt,
+            command.MustResetPassword
         );
         return Task.CompletedTask;
     }
@@ -45,11 +45,11 @@ public sealed class UpdateStaffProfileCommandHandler
         CancellationToken cancellationToken)
     {
         aggregate.UpdateProfile(
-            command.AdminName,
-            command.AdminEmail,
-            command.AdminRole,
-            command.AdminPhone,
-            command.AdminDept
+            command.Name,
+            command.Email,
+            command.Role,
+            command.Phone,
+            command.Dept
         );
         return Task.CompletedTask;
     }
@@ -71,3 +71,35 @@ public sealed class UpdateStaffNotificationsCommandHandler
         return Task.CompletedTask;
     }
 }
+
+public sealed class ChangePasswordCommandHandler
+    : CommandHandler<StaffAggregate, StaffId, ChangePasswordCommand>
+{
+    public override Task ExecuteAsync(
+        StaffAggregate aggregate,
+        ChangePasswordCommand command,
+        CancellationToken cancellationToken)
+    {
+        aggregate.ChangePassword(
+            command.LastPasswordReset
+        );
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class RecordStaffLoginCommandHandler
+    : CommandHandler<StaffAggregate, StaffId, RecordStaffLoginCommand>
+{
+    public override Task ExecuteAsync(
+        StaffAggregate aggregate,
+        RecordStaffLoginCommand command,
+        CancellationToken cancellationToken)
+    {
+        aggregate.RecordLogin(
+            command.LoginTime,
+            command.LoginIp
+        );
+        return Task.CompletedTask;
+    }
+}
+

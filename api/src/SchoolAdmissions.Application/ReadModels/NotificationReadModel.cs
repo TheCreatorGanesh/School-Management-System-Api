@@ -36,6 +36,7 @@ public sealed class NotificationReadModel
         Type = e.Type;
         CreatedAt = e.CreatedAt.UtcDateTime;
         Read = false;
+        StampTimes(isCreate: true);
     }
 
     public void Apply(
@@ -43,5 +44,14 @@ public sealed class NotificationReadModel
         IDomainEvent<NotificationAggregate, NotificationId, NotificationMarkedRead> domainEvent)
     {
         Read = domainEvent.AggregateEvent.Read;
+        StampTimes(isCreate: false);
+    }
+
+    private void StampTimes(bool isCreate)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (isCreate && CreateTime == default)
+            CreateTime = now;
+        UpdatedTime = now;
     }
 }

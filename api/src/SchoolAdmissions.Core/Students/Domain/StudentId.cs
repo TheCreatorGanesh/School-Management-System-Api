@@ -1,6 +1,6 @@
 namespace SchoolAdmissions.Core.Students.Core;
 
-public sealed class StudentId(Guid id,string firstName,string pii): IEquatable<StudentId>
+public sealed class StudentId(Guid id, string firstName, string pii) : IEquatable<StudentId>
 {
 
     public Guid Id { get; } = id;

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace SchoolAdmissions.Core.DTOs;
@@ -77,4 +79,32 @@ public sealed class FacultyOnboardingResponse
     /// </summary>
     /// <example>2026-06-28T15:22:33Z</example>
     public DateTimeOffset OnboardedAt { get; set; }
+}
+
+/// <summary>
+/// Data transfer object representing a teacher record in the registry.
+/// </summary>
+public sealed class TeacherRecord
+{
+    public required string EmployeeId { get; set; }
+    public required string Name { get; set; }
+    public required string Email { get; set; }
+    public required string Contact { get; set; }
+    public required string Qualification { get; set; }
+    public required string Department { get; set; }
+    public required string Status { get; set; }
+    public required string? PhotoUrl { get; set; }
+    public required string Username { get; set; }
+}
+
+/// <summary>
+/// Data transfer object representing the paginated teacher registry response.
+/// </summary>
+public sealed class TeacherRegistryResponse
+{
+    public required IReadOnlyList<TeacherRecord> Teachers { get; set; }
+    public required int TotalTeachers { get; set; }
+    public required int Page { get; set; }
+    public required int PageSize { get; set; }
+    public required int TotalPages { get; set; }
 }

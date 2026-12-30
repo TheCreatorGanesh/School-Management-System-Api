@@ -8,12 +8,11 @@ public sealed class CreateStaffCommand(
     StaffId aggregateId,
     string employeeId,
     string username,
-    string passwordHash,
-    string adminName,
-    string adminEmail,
-    string adminRole,
-    string adminPhone,
-    string adminDept,
+    string name,
+    string email,
+    string role,
+    string phone,
+    string dept,
     bool twoFactorEnabled,
     string lastPasswordReset,
     bool emailAlerts = true,
@@ -22,17 +21,17 @@ public sealed class CreateStaffCommand(
     string? professionalBio = null,
     string? photoUrl = null,
     string status = "Active",
-    DateTimeOffset? onboardedAt = null
+    DateTimeOffset? onboardedAt = null,
+    bool mustResetPassword = true
 ) : Command<StaffAggregate, StaffId>(aggregateId)
 {
     public string EmployeeId { get; } = employeeId;
     public string Username { get; } = username;
-    public string PasswordHash { get; } = passwordHash;
-    public string AdminName { get; } = adminName;
-    public string AdminEmail { get; } = adminEmail;
-    public string AdminRole { get; } = adminRole;
-    public string AdminPhone { get; } = adminPhone;
-    public string AdminDept { get; } = adminDept;
+    public string Name { get; } = name;
+    public string Email { get; } = email;
+    public string Role { get; } = role;
+    public string Phone { get; } = phone;
+    public string Dept { get; } = dept;
     public bool TwoFactorEnabled { get; } = twoFactorEnabled;
     public string LastPasswordReset { get; } = lastPasswordReset;
     public bool EmailAlerts { get; } = emailAlerts;
@@ -42,22 +41,23 @@ public sealed class CreateStaffCommand(
     public string? PhotoUrl { get; } = photoUrl;
     public string Status { get; } = status;
     public DateTimeOffset OnboardedAt { get; } = onboardedAt ?? DateTimeOffset.UtcNow;
+    public bool MustResetPassword { get; } = mustResetPassword;
 }
 
 public sealed class UpdateStaffProfileCommand(
     StaffId aggregateId,
-    string adminName,
-    string adminEmail,
-    string adminRole,
-    string adminPhone,
-    string adminDept
+    string name,
+    string email,
+    string role,
+    string phone,
+    string dept
 ) : Command<StaffAggregate, StaffId>(aggregateId)
 {
-    public string AdminName { get; } = adminName;
-    public string AdminEmail { get; } = adminEmail;
-    public string AdminRole { get; } = adminRole;
-    public string AdminPhone { get; } = adminPhone;
-    public string AdminDept { get; } = adminDept;
+    public string Name { get; } = name;
+    public string Email { get; } = email;
+    public string Role { get; } = role;
+    public string Phone { get; } = phone;
+    public string Dept { get; } = dept;
 }
 
 public sealed class UpdateStaffNotificationsCommand(
@@ -71,3 +71,23 @@ public sealed class UpdateStaffNotificationsCommand(
     public bool SystemMessages { get; } = systemMessages;
     public bool WeeklySummary { get; } = weeklySummary;
 }
+
+public sealed class ChangePasswordCommand(
+    StaffId aggregateId,
+    string lastPasswordReset
+) : Command<StaffAggregate, StaffId>(aggregateId)
+{
+    public string LastPasswordReset { get; } = lastPasswordReset;
+}
+
+public sealed class RecordStaffLoginCommand(
+    StaffId aggregateId,
+    DateTimeOffset loginTime,
+    string loginIp
+) : Command<StaffAggregate, StaffId>(aggregateId)
+{
+    public DateTimeOffset LoginTime { get; } = loginTime;
+    public string LoginIp { get; } = loginIp;
+}
+
+

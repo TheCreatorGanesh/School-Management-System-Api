@@ -8,18 +8,23 @@ public sealed class StaffAggregate
     : AggregateRoot<StaffAggregate, StaffId>,
       IEmit<StaffCreated>,
       IEmit<StaffProfileUpdated>,
-      IEmit<StaffNotificationsUpdated>
+      IEmit<StaffNotificationsUpdated>,
+      IEmit<StaffPasswordChanged>,
+      IEmit<StaffLoggedIn>
 {
     private string? _employeeId;
     private string? _username;
-    private string? _passwordHash;
-    private string? _adminName;
-    private string? _adminEmail;
-    private string? _adminRole;
-    private string? _adminPhone;
-    private string? _adminDept;
+    private string? _name;
+    private string? _email;
+    private string? _role;
+    private string? _phone;
+    private string? _dept;
     private bool _twoFactorEnabled;
     private string? _lastPasswordReset;
+    private bool _mustResetPassword = true;
+
+    public bool MustResetPassword => _mustResetPassword;
+
     private bool _emailAlerts;
     private bool _systemMessages;
     private bool _weeklySummary;
@@ -28,18 +33,19 @@ public sealed class StaffAggregate
     private string? _status;
     private DateTimeOffset _onboardedAt;
     private bool _isCreated;
+    private DateTimeOffset? _lastLogin;
+    private string? _lastLoginIp;
 
     public StaffAggregate(StaffId id) : base(id) { }
 
     public void Create(
         string employeeId,
         string username,
-        string passwordHash,
-        string adminName,
-        string adminEmail,
-        string adminRole,
-        string adminPhone,
-        string adminDept,
+        string name,
+        string email,
+        string role,
+        string phone,
+        string dept,
         bool twoFactorEnabled,
         string lastPasswordReset,
         bool emailAlerts,
@@ -48,26 +54,25 @@ public sealed class StaffAggregate
         string? professionalBio,
         string? photoUrl,
         string status,
-        DateTimeOffset onboardedAt)
+        DateTimeOffset onboardedAt,
+        bool mustResetPassword = true)
     {
         if (_isCreated)
             throw new InvalidOperationException($"Staff member '{Id.Value}' is already created.");
 
         ArgumentException.ThrowIfNullOrWhiteSpace(employeeId, nameof(employeeId));
         ArgumentException.ThrowIfNullOrWhiteSpace(username, nameof(username));
-        ArgumentException.ThrowIfNullOrWhiteSpace(passwordHash, nameof(passwordHash));
-        ArgumentException.ThrowIfNullOrWhiteSpace(adminName, nameof(adminName));
-        ArgumentException.ThrowIfNullOrWhiteSpace(adminEmail, nameof(adminEmail));
+        ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(name));
+        ArgumentException.ThrowIfNullOrWhiteSpace(email, nameof(email));
 
         Emit(new StaffCreated(
             EmployeeId: employeeId.Trim(),
             Username: username.Trim().ToLowerInvariant(),
-            PasswordHash: passwordHash,
-            AdminName: adminName.Trim(),
-            AdminEmail: adminEmail.Trim().ToLowerInvariant(),
-            AdminRole: adminRole?.Trim() ?? string.Empty,
-            AdminPhone: adminPhone?.Trim() ?? string.Empty,
-            AdminDept: adminDept?.Trim() ?? string.Empty,
+            Name: name.Trim(),
+            Email: email.Trim().ToLowerInvariant(),
+            Role: role?.Trim() ?? string.Empty,
+            Phone: phone?.Trim() ?? string.Empty,
+            Dept: dept?.Trim() ?? string.Empty,
             TwoFactorEnabled: twoFactorEnabled,
             LastPasswordReset: lastPasswordReset?.Trim() ?? "Today",
             EmailAlerts: emailAlerts,
@@ -76,29 +81,30 @@ public sealed class StaffAggregate
             ProfessionalBio: professionalBio?.Trim(),
             PhotoUrl: photoUrl?.Trim(),
             Status: status?.Trim() ?? "Active",
-            OnboardedAt: onboardedAt
+            OnboardedAt: onboardedAt,
+            MustResetPassword: mustResetPassword
         ));
     }
 
     public void UpdateProfile(
-        string adminName,
-        string adminEmail,
-        string adminRole,
-        string adminPhone,
-        string adminDept)
+        string name,
+        string email,
+        string role,
+        string phone,
+        string dept)
     {
         if (!_isCreated)
             throw new InvalidOperationException($"Staff member '{Id.Value}' has not been created yet.");
 
-        ArgumentException.ThrowIfNullOrWhiteSpace(adminName, nameof(adminName));
-        ArgumentException.ThrowIfNullOrWhiteSpace(adminEmail, nameof(adminEmail));
+        ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(name));
+        ArgumentException.ThrowIfNullOrWhiteSpace(email, nameof(email));
 
         Emit(new StaffProfileUpdated(
-            AdminName: adminName.Trim(),
-            AdminEmail: adminEmail.Trim().ToLowerInvariant(),
-            AdminRole: adminRole?.Trim() ?? string.Empty,
-            AdminPhone: adminPhone?.Trim() ?? string.Empty,
-            AdminDept: adminDept?.Trim() ?? string.Empty
+            Name: name.Trim(),
+            Email: email.Trim().ToLowerInvariant(),
+            Role: role?.Trim() ?? string.Empty,
+            Phone: phone?.Trim() ?? string.Empty,
+            Dept: dept?.Trim() ?? string.Empty
         ));
     }
 
@@ -122,14 +128,14 @@ public sealed class StaffAggregate
         _isCreated = true;
         _employeeId = e.EmployeeId;
         _username = e.Username;
-        _passwordHash = e.PasswordHash;
-        _adminName = e.AdminName;
-        _adminEmail = e.AdminEmail;
-        _adminRole = e.AdminRole;
-        _adminPhone = e.AdminPhone;
-        _adminDept = e.AdminDept;
+        _name = e.Name;
+        _email = e.Email;
+        _role = e.Role;
+        _phone = e.Phone;
+        _dept = e.Dept;
         _twoFactorEnabled = e.TwoFactorEnabled;
         _lastPasswordReset = e.LastPasswordReset;
+        _mustResetPassword = e.MustResetPassword;
         _emailAlerts = e.EmailAlerts;
         _systemMessages = e.SystemMessages;
         _weeklySummary = e.WeeklySummary;
@@ -141,11 +147,11 @@ public sealed class StaffAggregate
 
     public void Apply(StaffProfileUpdated e)
     {
-        _adminName = e.AdminName;
-        _adminEmail = e.AdminEmail;
-        _adminRole = e.AdminRole;
-        _adminPhone = e.AdminPhone;
-        _adminDept = e.AdminDept;
+        _name = e.Name;
+        _email = e.Email;
+        _role = e.Role;
+        _phone = e.Phone;
+        _dept = e.Dept;
     }
 
     public void Apply(StaffNotificationsUpdated e)
@@ -154,4 +160,37 @@ public sealed class StaffAggregate
         _systemMessages = e.SystemMessages;
         _weeklySummary = e.WeeklySummary;
     }
+
+    public void ChangePassword(string lastPasswordReset)
+    {
+        if (!_isCreated)
+            throw new InvalidOperationException($"Staff member '{Id.Value}' has not been created yet.");
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(lastPasswordReset, nameof(lastPasswordReset));
+
+        Emit(new StaffPasswordChanged(lastPasswordReset));
+    }
+
+    public void Apply(StaffPasswordChanged e)
+    {
+        _lastPasswordReset = e.LastPasswordReset;
+        _mustResetPassword = false;
+    }
+
+    public void RecordLogin(DateTimeOffset loginTime, string loginIp)
+    {
+        if (!_isCreated)
+            throw new InvalidOperationException($"Staff member '{Id.Value}' has not been created yet.");
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(loginIp, nameof(loginIp));
+
+        Emit(new StaffLoggedIn(loginTime, loginIp));
+    }
+
+    public void Apply(StaffLoggedIn e)
+    {
+        _lastLogin = e.LoginTime;
+        _lastLoginIp = e.LoginIp;
+    }
 }
+

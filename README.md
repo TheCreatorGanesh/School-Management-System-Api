@@ -164,7 +164,7 @@ All routes except `/api/v1/auth/login` and the API documentation pages require a
 | **`/api/admissions/register`** | `POST` | 🛡️ | Enroll a new student and submit for review | `{ "studentName": "Timothy Jr", "studentDob": "2015-05-10", "studentGrade": "11", "parentName": "Timothy Sr", ... }` |
 | **`/api/v1/faculty/onboard`** | `POST` | 🛡️ | Onboard a new teacher and create staff record | `{ "teacherName": "Jane Smith", "teacherEmail": "j.smith@st.edu", "teacherRole": "Faculty", ... }` |
 | **`/api/v1/profile`** | `GET` | 🛡️ | Get profile details of logged-in staff | *None* |
-| **`/api/v1/profile`** | `PUT` | 🛡️ | Update dynamic staff profile fields | `{ "adminName": "Dr. Elena Rodriguez", "adminPhone": "#1146" }` |
+| **`/api/v1/profile`** | `PUT` | 🛡️ | Update dynamic staff profile fields | `{ "name": "Dr. Elena Rodriguez", "phone": "#1146" }` |
 | **`/api/v1/profile/classes`** | `GET` | 🛡️ | Get assigned classes for the teacher | *None* |
 | **`/api/v1/profile/classes/request`** | `POST` | 🛡️ | Request a new class assignment (auto-approved) | `{ "className": "Advanced Calculus", "room": "Room 302", ... }` |
 | **`/api/v1/profile/notifications`** | `GET` | 🛡️ | Retrieve alert/notification preferences | *None* |
@@ -201,7 +201,7 @@ If you want to run the API outside Docker but connect to the Docker PostgreSQL c
    ```json
    {
      "ConnectionStrings": {
-       "PostgreSQL": "Host=localhost;Database=SchoolAdmissionDb;Username=postgres;Password=yoursecurepassword"
+       "PostgreSQL": "Host=localhost;Database=SchoolManagement;Username=postgres;Password=yoursecurepassword"
      }
    }
    ```

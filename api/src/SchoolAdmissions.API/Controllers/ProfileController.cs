@@ -45,6 +45,7 @@ public sealed class ProfileController(
     public async Task<IActionResult> GetProfile(CancellationToken cancellationToken)
     {
         var username = GetCurrentUsername();
+        logger.LogInformation("Fetching profile for user: {Username}", username);
         var staff = await queryProcessor.ProcessAsync(new GetStaffProfileQuery(username), cancellationToken);
 
         if (staff == null)
@@ -61,15 +62,16 @@ public sealed class ProfileController(
         {
             EmployeeId = staff.EmployeeId,
             Username = staff.Username,
-            AdminName = staff.AdminName,
-            AdminEmail = staff.AdminEmail,
-            AdminRole = staff.AdminRole,
-            AdminPhone = staff.AdminPhone,
-            AdminDept = staff.AdminDept,
+            Name = staff.Name,
+            Email = staff.Email,
+            Role = staff.Role,
+            Phone = staff.Phone,
+            Dept = staff.Dept,
             LastPasswordReset = staff.LastPasswordReset,
             TwoFactorEnabled = staff.TwoFactorEnabled,
             LastLogin = staff.LastLogin ?? DateTimeOffset.UtcNow,
-            LastLoginIp = staff.LastLoginIp ?? "127.0.0.1"
+            LastLoginIp = staff.LastLoginIp ?? "127.0.0.1",
+            MustResetPassword = staff.MustResetPassword
         });
     }
 
@@ -107,11 +109,11 @@ public sealed class ProfileController(
         var staffId = new StaffId(staff.AggregateId);
         var updateCommand = new UpdateStaffProfileCommand(
             staffId,
-            adminName: request.AdminName ?? staff.AdminName,
-            adminEmail: request.AdminEmail ?? staff.AdminEmail,
-            adminRole: request.AdminRole ?? staff.AdminRole,
-            adminPhone: request.AdminPhone ?? staff.AdminPhone,
-            adminDept: request.AdminDept ?? staff.AdminDept
+            name: request.Name ?? staff.Name,
+            email: request.Email ?? staff.Email,
+            role: request.Role ?? staff.Role,
+            phone: request.Phone ?? staff.Phone,
+            dept: request.Dept ?? staff.Dept
         );
 
         await commandBus.PublishAsync(updateCommand, cancellationToken);
@@ -123,15 +125,16 @@ public sealed class ProfileController(
         {
             EmployeeId = updatedStaff!.EmployeeId,
             Username = updatedStaff.Username,
-            AdminName = updatedStaff.AdminName,
-            AdminEmail = updatedStaff.AdminEmail,
-            AdminRole = updatedStaff.AdminRole,
-            AdminPhone = updatedStaff.AdminPhone,
-            AdminDept = updatedStaff.AdminDept,
+            Name = updatedStaff.Name,
+            Email = updatedStaff.Email,
+            Role = updatedStaff.Role,
+            Phone = updatedStaff.Phone,
+            Dept = updatedStaff.Dept,
             LastPasswordReset = updatedStaff.LastPasswordReset,
             TwoFactorEnabled = updatedStaff.TwoFactorEnabled,
             LastLogin = updatedStaff.LastLogin ?? DateTimeOffset.UtcNow,
-            LastLoginIp = updatedStaff.LastLoginIp ?? "127.0.0.1"
+            LastLoginIp = updatedStaff.LastLoginIp ?? "127.0.0.1",
+            MustResetPassword = updatedStaff.MustResetPassword
         });
     }
 
