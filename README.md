@@ -277,4 +277,4 @@ To add a new database table or modify existing columns:
 
 ## 📄 License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [Proprietary License - All Rights Reserved](LICENSE).
