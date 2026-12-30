@@ -6,6 +6,15 @@ on:
     - cron: '0 4 * * 1'
   workflow_dispatch:
 
+env:
+  DOTNET_VERSION: ${{ vars.DOTNET_VERSION }}
+  SOLUTION_FILE: ${{ vars.SOLUTION_FILE }}
+  BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION }}
+  UNIT_TEST_PROJECT: ${{ vars.UNIT_TEST_PROJECT }}
+  DEPENDENCY_UPDATE_BRANCH: ${{ vars.DEPENDENCY_UPDATE_BRANCH }}
+  DEPENDENCY_UPDATE_COMMIT_MESSAGE: ${{ vars.DEPENDENCY_UPDATE_COMMIT_MESSAGE }}
+  DEPENDENCY_UPDATE_TITLE: ${{ vars.DEPENDENCY_UPDATE_TITLE }}
+
 permissions:
   contents: write
   pull-requests: write
@@ -13,7 +22,7 @@ permissions:
 jobs:
   update-dependencies:
     name: Update NuGet dependencies
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_OS }}
 
     steps:
       - name: Checkout repository
@@ -22,28 +31,28 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Install dotnet-outdated tool
         run: dotnet tool install --global dotnet-outdated-tool || dotnet tool update --global dotnet-outdated-tool
 
       - name: Update NuGet packages
-        run: dotnet-outdated --upgrade api/SchoolAdmissions.slnx
+        run: dotnet-outdated --upgrade "${{ env.SOLUTION_FILE }}"
 
       - name: Restore dependencies
-        run: dotnet restore api/SchoolAdmissions.slnx
+        run: dotnet restore "${{ env.SOLUTION_FILE }}"
 
       - name: Build solution
-        run: dotnet build api/SchoolAdmissions.slnx --no-restore --configuration Release
+        run: dotnet build "${{ env.SOLUTION_FILE }}" --no-restore --configuration "${{ env.BUILD_CONFIGURATION }}"
 
       - name: Run unit tests
-        run: dotnet test api/tests/SchoolAdmissions.UnitTests/SchoolAdmissions.UnitTests.csproj --no-build --configuration Release
+        run: dotnet test "${{ env.UNIT_TEST_PROJECT }}" --no-build --configuration "${{ env.BUILD_CONFIGURATION }}"
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v7
         with:
-          commit-message: "chore(deps): periodic NuGet packages update"
-          title: "chore(deps): periodic NuGet packages update"
+          commit-message: ${{ env.DEPENDENCY_UPDATE_COMMIT_MESSAGE }}
+          title: ${{ env.DEPENDENCY_UPDATE_TITLE }}
           body: |
             Automated pull request triggered by the **Periodic Library Update** workflow.
 
@@ -51,9 +60,9 @@ jobs:
             - Checked and upgraded NuGet dependencies using `dotnet-outdated`.
 
             ### Verification Steps Passed:
-            - Solution build: `dotnet build api/SchoolAdmissions.slnx`
-            - Unit tests: `dotnet test api/tests/SchoolAdmissions.UnitTests/SchoolAdmissions.UnitTests.csproj`
-          branch: "chore/update-nuget-dependencies"
+            - Solution build: `dotnet build ${{ env.SOLUTION_FILE }}`
+            - Unit tests: `dotnet test ${{ env.UNIT_TEST_PROJECT }}`
+          branch: ${{ env.DEPENDENCY_UPDATE_BRANCH }}
           delete-branch: true
           labels: |
             dependencies
