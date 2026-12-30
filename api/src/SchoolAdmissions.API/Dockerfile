@@ -3,6 +3,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:c0790639332692a0d56cdd81ed581cfd24
 WORKDIR /app
 
 # Copy project files for layer-cached restore
+COPY Directory.Build.props ./
 COPY src/SchoolAdmissions.Core/SchoolAdmissions.Core.csproj ./src/SchoolAdmissions.Core/
 COPY src/SchoolAdmissions.Application/SchoolAdmissions.Application.csproj ./src/SchoolAdmissions.Application/
 COPY src/SchoolAdmissions.Infrastructure/SchoolAdmissions.Infrastructure.csproj ./src/SchoolAdmissions.Infrastructure/

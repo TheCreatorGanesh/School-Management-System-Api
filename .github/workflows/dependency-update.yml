@@ -1,0 +1,60 @@
+name: Periodic Library Update
+
+on:
+  schedule:
+    # Run every Monday at 04:00 UTC
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-dependencies:
+    name: Update NuGet dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install dotnet-outdated tool
+        run: dotnet tool install --global dotnet-outdated-tool || dotnet tool update --global dotnet-outdated-tool
+
+      - name: Update NuGet packages
+        run: dotnet-outdated --upgrade api/SchoolAdmissions.slnx
+
+      - name: Restore dependencies
+        run: dotnet restore api/SchoolAdmissions.slnx
+
+      - name: Build solution
+        run: dotnet build api/SchoolAdmissions.slnx --no-restore --configuration Release
+
+      - name: Run unit tests
+        run: dotnet test api/tests/SchoolAdmissions.UnitTests/SchoolAdmissions.UnitTests.csproj --no-build --configuration Release
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(deps): periodic NuGet packages update"
+          title: "chore(deps): periodic NuGet packages update"
+          body: |
+            Automated pull request triggered by the **Periodic Library Update** workflow.
+
+            ### Updates Performed:
+            - Checked and upgraded NuGet dependencies using `dotnet-outdated`.
+
+            ### Verification Steps Passed:
+            - Solution build: `dotnet build api/SchoolAdmissions.slnx`
+            - Unit tests: `dotnet test api/tests/SchoolAdmissions.UnitTests/SchoolAdmissions.UnitTests.csproj`
+          branch: "chore/update-nuget-dependencies"
+          delete-branch: true
+          labels: |
+            dependencies
+            automated-pr

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SchoolAdmissions.Application.Commands;
+using SchoolAdmissions.Core.Constants;
 using SchoolAdmissions.Core.DTOs;
 using SchoolAdmissions.Core.DTOs.Admission;
 using SchoolAdmissions.Core.Exceptions;
@@ -66,13 +67,13 @@ public sealed partial class AdmissionsController
                 new SubmitAdmissionCommand(admissionId),
                 cancellationToken);
 
-            // 4. Generate notification for the admissions officer (Dr. Elena Rodriguez, employee ID: EDU-2024-0082)
+            // 4. Generate notification for the admissions officer
             var notificationId = NotificationId.New;
             var notificationMsg = $"{request.StudentName} has submitted a registration request for Grade {request.StudentGrade}.";
             await commandBus.PublishAsync(
                 new CreateNotificationCommand(
                     notificationId,
-                    employeeId: "EDU-2024-0082",
+                    employeeId: DefaultStaffConstants.EmployeeId,
                     title: "New Student Application",
                     message: notificationMsg,
                     type: "info"

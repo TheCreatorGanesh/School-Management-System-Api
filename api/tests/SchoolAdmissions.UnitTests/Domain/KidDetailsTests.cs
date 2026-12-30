@@ -89,8 +89,7 @@ public sealed class KidDetailsTests
     public void KidDetails_CurrentAge_BirthdayNotYetThisYear_ReturnsCorrectAge()
     {
         var today = DateTime.UtcNow;
-        var birthdayThisYear = today.AddDays(30);
-        var dob = new DateTime(today.Year - 7, birthdayThisYear.Month, birthdayThisYear.Day);
+        var dob = today.AddYears(-7).AddDays(1);
 
         var kid = new KidDetails
         {

@@ -17,12 +17,11 @@ public sealed class StaffAggregateTests
         var act = () => agg.Create(
             employeeId: "EDU-2026-1234",
             username: "test_staff",
-            passwordHash: "somehash",
-            adminName: "Test Instructor",
-            adminEmail: "test@academic.edu",
-            adminRole: "Instructor",
-            adminPhone: "123",
-            adminDept: "STEM",
+            name: "Test Instructor",
+            email: "test@academic.edu",
+            role: "Instructor",
+            phone: "123",
+            dept: "STEM",
             twoFactorEnabled: true,
             lastPasswordReset: "Oct 10, 2025",
             emailAlerts: true,
@@ -44,12 +43,11 @@ public sealed class StaffAggregateTests
         agg.Create(
             employeeId: "EDU-2026-1234",
             username: "test_staff",
-            passwordHash: "somehash",
-            adminName: "Test Instructor",
-            adminEmail: "test@academic.edu",
-            adminRole: "Instructor",
-            adminPhone: "123",
-            adminDept: "STEM",
+            name: "Test Instructor",
+            email: "test@academic.edu",
+            role: "Instructor",
+            phone: "123",
+            dept: "STEM",
             twoFactorEnabled: true,
             lastPasswordReset: "Oct 10, 2025",
             emailAlerts: true,
@@ -62,11 +60,11 @@ public sealed class StaffAggregateTests
         );
 
         var act = () => agg.UpdateProfile(
-            adminName: "Updated Name",
-            adminEmail: "updated@academic.edu",
-            adminRole: "Senior Instructor",
-            adminPhone: "456",
-            adminDept: "Fine Arts"
+            name: "Updated Name",
+            email: "updated@academic.edu",
+            role: "Senior Instructor",
+            phone: "456",
+            dept: "Fine Arts"
         );
 
         act.Should().NotThrow();
@@ -79,12 +77,11 @@ public sealed class StaffAggregateTests
         agg.Create(
             employeeId: "EDU-2026-1234",
             username: "test_staff",
-            passwordHash: "somehash",
-            adminName: "Test Instructor",
-            adminEmail: "test@academic.edu",
-            adminRole: "Instructor",
-            adminPhone: "123",
-            adminDept: "STEM",
+            name: "Test Instructor",
+            email: "test@academic.edu",
+            role: "Instructor",
+            phone: "123",
+            dept: "STEM",
             twoFactorEnabled: true,
             lastPasswordReset: "Oct 10, 2025",
             emailAlerts: true,
@@ -114,4 +111,82 @@ public sealed class StaffAggregateTests
 
         act.Should().Throw<InvalidOperationException>();
     }
+
+    [Fact]
+    public void StaffAggregate_RecordLogin_OnCreatedStaff_Succeeds()
+    {
+        var agg = NewAggregate();
+        agg.Create(
+            employeeId: "EDU-2026-1234",
+            username: "test_staff",
+            name: "Test Instructor",
+            email: "test@academic.edu",
+            role: "Instructor",
+            phone: "123",
+            dept: "STEM",
+            twoFactorEnabled: true,
+            lastPasswordReset: "Oct 10, 2025",
+            emailAlerts: true,
+            systemMessages: true,
+            weeklySummary: false,
+            professionalBio: "A bio.",
+            photoUrl: "https://photo.url",
+            status: "Active",
+            onboardedAt: DateTimeOffset.UtcNow
+        );
+
+        var loginTime = DateTimeOffset.UtcNow;
+        var act = () => agg.RecordLogin(loginTime, "192.168.1.1");
+
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void StaffAggregate_RecordLogin_BeforeCreated_ThrowsInvalidOperationException()
+    {
+        var agg = NewAggregate();
+
+        var act = () => agg.RecordLogin(DateTimeOffset.UtcNow, "127.0.0.1");
+
+        act.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void StaffAggregate_ChangePassword_OnCreatedStaff_Succeeds()
+    {
+        var agg = NewAggregate();
+        agg.Create(
+            employeeId: "EDU-2026-1234",
+            username: "test_staff",
+            name: "Test Instructor",
+            email: "test@academic.edu",
+            role: "Instructor",
+            phone: "123",
+            dept: "STEM",
+            twoFactorEnabled: true,
+            lastPasswordReset: "Oct 10, 2025",
+            emailAlerts: true,
+            systemMessages: true,
+            weeklySummary: false,
+            professionalBio: "A bio.",
+            photoUrl: "https://photo.url",
+            status: "Active",
+            onboardedAt: DateTimeOffset.UtcNow
+        );
+
+        var act = () => agg.ChangePassword("Oct 20, 2026");
+
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void StaffAggregate_ChangePassword_BeforeCreated_ThrowsInvalidOperationException()
+    {
+        var agg = NewAggregate();
+
+        var act = () => agg.ChangePassword("Oct 20, 2026");
+
+        act.Should().Throw<InvalidOperationException>();
+    }
 }
+
