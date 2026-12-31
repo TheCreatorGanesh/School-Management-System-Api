@@ -1,0 +1,269 @@
+name: API Integration Tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment (local spins up Postgres & API; dev/stg target deployed APIs)
+        required: false
+        type: choice
+        options:
+          - local
+          - dev
+          - stg
+        default: local
+      api_url:
+        description: Optional explicit SCHOOL_ADMISSIONS_API_URL override for remote runs
+        required: false
+        type: string
+        default: ''
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_VERSION: ${{ vars.DOTNET_VERSION }}
+  SOLUTION_FILE: ${{ vars.SOLUTION_FILE }}
+  BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION }}
+  API_PROJECT: ${{ vars.INTEGRATION_API_PROJECT || 'api/src/SchoolAdmissions.API/SchoolAdmissions.API.csproj' }}
+  INTEGRATION_TEST_PROJECT: ${{ vars.INTEGRATION_TEST_PROJECT || 'api/tests/SchoolAdmissions.IntegrationTests/SchoolAdmissions.IntegrationTests.csproj' }}
+  INTEGRATION_TEST_RESULTS_DIR: ${{ vars.INTEGRATION_TEST_RESULTS_DIR || './IntegrationTestResults' }}
+  INTEGRATION_TRX_LOG_FILE: ${{ vars.INTEGRATION_TRX_LOG_FILE || 'integration-tests.trx' }}
+  INTEGRATION_TEST_ARTIFACT_NAME: ${{ vars.INTEGRATION_TEST_ARTIFACT_NAME || 'integration-test-results' }}
+  ARTIFACT_RETENTION_DAYS: ${{ vars.ARTIFACT_RETENTION_DAYS || '14' }}
+  API_PORT: ${{ vars.INTEGRATION_API_PORT || '8080' }}
+  POSTGRES_DB: ${{ vars.INTEGRATION_POSTGRES_DB || 'SchoolManagement' }}
+  POSTGRES_USER: ${{ vars.INTEGRATION_POSTGRES_USER || 'postgres' }}
+
+permissions:
+  contents: read
+
+jobs:
+  integration-tests-local:
+    name: API Integration Tests (Local Postgres + API)
+    if: github.event_name != 'workflow_dispatch' || (inputs.environment == 'local' && inputs.api_url == '')
+    runs-on: ${{ vars.RUNNER_OS || 'ubuntu-latest' }}
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ${{ vars.INTEGRATION_POSTGRES_USER || 'postgres' }}
+          POSTGRES_PASSWORD: ${{ secrets.INTEGRATION_POSTGRES_PASSWORD || 'postgres' }}
+          POSTGRES_DB: ${{ vars.INTEGRATION_POSTGRES_DB || 'SchoolManagement' }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ${{ vars.INTEGRATION_POSTGRES_USER || 'postgres' }} -d ${{ vars.INTEGRATION_POSTGRES_DB || 'SchoolManagement' }}"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore "${{ env.SOLUTION_FILE }}"
+
+      - name: Build solution
+        run: dotnet build "${{ env.SOLUTION_FILE }}" --no-restore --configuration "${{ env.BUILD_CONFIGURATION }}"
+
+      - name: Start SchoolAdmissions.API and wait for /health
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://127.0.0.1:${{ env.API_PORT }}
+          ConnectionStrings__PostgreSQL: Host=localhost;Port=5432;Database=${{ env.POSTGRES_DB }};Username=${{ env.POSTGRES_USER }};Password=${{ secrets.INTEGRATION_POSTGRES_PASSWORD || 'postgres' }}
+          Jwt__Key: ${{ secrets.JWT_KEY || 'SchoolAdmissionsCiIntegrationTestJwtSigningKey2026!' }}
+          Firebase__BypassSignatureValidation: 'true'
+        run: |
+          dotnet run --project "${{ env.API_PROJECT }}" \
+            --configuration "${{ env.BUILD_CONFIGURATION }}" \
+            --no-build \
+            --no-launch-profile \
+            > /tmp/school-admissions-api.log 2>&1 &
+          API_PID=$!
+          echo "API_PID=${API_PID}" >> "$GITHUB_ENV"
+
+          for i in $(seq 1 30); do
+            if curl -sf "http://127.0.0.1:${API_PORT}/health" > /dev/null; then
+              echo "SchoolAdmissions.API is healthy."
+              exit 0
+            fi
+            if ! kill -0 "$API_PID" 2>/dev/null; then
+              echo "::error::SchoolAdmissions.API exited unexpectedly."
+              cat /tmp/school-admissions-api.log
+              exit 1
+            fi
+            sleep 2
+          done
+
+          echo "::error::Timed out waiting for SchoolAdmissions.API /health."
+          cat /tmp/school-admissions-api.log
+          exit 1
+
+      - name: Run API integration tests
+        env:
+          SCHOOL_ADMISSIONS_API_URL: http://127.0.0.1:${{ env.API_PORT }}
+        run: |
+          dotnet test "${{ env.INTEGRATION_TEST_PROJECT }}" \
+            --no-build \
+            --configuration "${{ env.BUILD_CONFIGURATION }}" \
+            --verbosity normal \
+            --results-directory "${{ env.INTEGRATION_TEST_RESULTS_DIR }}" \
+            --logger "trx;LogFileName=${{ env.INTEGRATION_TRX_LOG_FILE }}"
+
+      - name: Print API logs on failure
+        if: failure()
+        run: |
+          if [ -f /tmp/school-admissions-api.log ]; then
+            echo "=== SchoolAdmissions.API Logs ==="
+            cat /tmp/school-admissions-api.log
+          fi
+
+      - name: Stop SchoolAdmissions.API
+        if: always()
+        run: |
+          if [ -n "${API_PID:-}" ] && kill -0 "$API_PID" 2>/dev/null; then
+            kill "$API_PID" || true
+          fi
+
+      - name: Record integration test summary
+        if: always()
+        run: |
+          TRX_FILE="${INTEGRATION_TEST_RESULTS_DIR}/${INTEGRATION_TRX_LOG_FILE}"
+          {
+            echo "## 🧪 API Integration Tests Summary (local)"
+            echo ""
+            if [ -f "$TRX_FILE" ]; then
+              COUNTERS=$(grep -o '<Counters [^>]*/>' "$TRX_FILE" | head -n 1 || true)
+              TOTAL=$(echo "$COUNTERS" | sed -n 's/.*total="\([0-9]*\)".*/\1/p')
+              PASSED=$(echo "$COUNTERS" | sed -n 's/.*passed="\([0-9]*\)".*/\1/p')
+              FAILED=$(echo "$COUNTERS" | sed -n 's/.*failed="\([0-9]*\)".*/\1/p')
+              SKIPPED=$(echo "$COUNTERS" | sed -n 's/.*notExecuted="\([0-9]*\)".*/\1/p')
+              echo "| Metric | Count |"
+              echo "| :--- | :---: |"
+              echo "| Total | ${TOTAL:-0} |"
+              echo "| Passed | ${PASSED:-0} |"
+              echo "| Failed | ${FAILED:-0} |"
+              echo "| Skipped | ${SKIPPED:-0} |"
+            else
+              echo "⚠️ TRX report not found at \`${TRX_FILE}\`."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload integration test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.INTEGRATION_TEST_ARTIFACT_NAME }}
+          path: ${{ env.INTEGRATION_TEST_RESULTS_DIR }}/**/*.trx
+          if-no-files-found: ignore
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+
+  integration-tests-remote:
+    name: API Integration Tests (${{ inputs.environment }})
+    if: github.event_name == 'workflow_dispatch' && (inputs.environment != 'local' || inputs.api_url != '')
+    runs-on: ${{ vars.RUNNER_OS || 'ubuntu-latest' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Resolve target API URL
+        id: resolve_url
+        env:
+          INPUT_API_URL: ${{ inputs.api_url }}
+          TARGET_ENV: ${{ inputs.environment }}
+          DEV_API_URL: ${{ vars.INTEGRATION_DEV_API_URL }}
+          STG_API_URL: ${{ vars.INTEGRATION_STG_API_URL }}
+        run: |
+          if [ -n "$INPUT_API_URL" ]; then
+            TARGET_URL="$INPUT_API_URL"
+          elif [ "$TARGET_ENV" = "dev" ]; then
+            TARGET_URL="$DEV_API_URL"
+          elif [ "$TARGET_ENV" = "stg" ]; then
+            TARGET_URL="$STG_API_URL"
+          else
+            TARGET_URL=""
+          fi
+
+          if [ -z "$TARGET_URL" ]; then
+            echo "::error::No target API URL resolved for environment '${TARGET_ENV}'. Provide api_url input or set INTEGRATION_DEV_API_URL / INTEGRATION_STG_API_URL."
+            exit 1
+          fi
+
+          echo "api_url=${TARGET_URL}" >> "$GITHUB_OUTPUT"
+          echo "Targeting SchoolAdmissions.API at: ${TARGET_URL}"
+
+      - name: Verify target API /health
+        run: |
+          curl -sf "${{ steps.resolve_url.outputs.api_url }}/health" > /dev/null
+
+      - name: Restore dependencies
+        run: dotnet restore "${{ env.INTEGRATION_TEST_PROJECT }}"
+
+      - name: Build integration tests
+        run: dotnet build "${{ env.INTEGRATION_TEST_PROJECT }}" --no-restore --configuration "${{ env.BUILD_CONFIGURATION }}"
+
+      - name: Run API integration tests
+        env:
+          SCHOOL_ADMISSIONS_API_URL: ${{ steps.resolve_url.outputs.api_url }}
+        run: |
+          dotnet test "${{ env.INTEGRATION_TEST_PROJECT }}" \
+            --no-build \
+            --configuration "${{ env.BUILD_CONFIGURATION }}" \
+            --verbosity normal \
+            --results-directory "${{ env.INTEGRATION_TEST_RESULTS_DIR }}" \
+            --logger "trx;LogFileName=${{ env.INTEGRATION_TRX_LOG_FILE }}"
+
+      - name: Record integration test summary
+        if: always()
+        run: |
+          TRX_FILE="${INTEGRATION_TEST_RESULTS_DIR}/${INTEGRATION_TRX_LOG_FILE}"
+          {
+            echo "## 🧪 API Integration Tests Summary (${{ inputs.environment }})"
+            echo ""
+            if [ -f "$TRX_FILE" ]; then
+              COUNTERS=$(grep -o '<Counters [^>]*/>' "$TRX_FILE" | head -n 1 || true)
+              TOTAL=$(echo "$COUNTERS" | sed -n 's/.*total="\([0-9]*\)".*/\1/p')
+              PASSED=$(echo "$COUNTERS" | sed -n 's/.*passed="\([0-9]*\)".*/\1/p')
+              FAILED=$(echo "$COUNTERS" | sed -n 's/.*failed="\([0-9]*\)".*/\1/p')
+              SKIPPED=$(echo "$COUNTERS" | sed -n 's/.*notExecuted="\([0-9]*\)".*/\1/p')
+              echo "| Metric | Count |"
+              echo "| :--- | :---: |"
+              echo "| Total | ${TOTAL:-0} |"
+              echo "| Passed | ${PASSED:-0} |"
+              echo "| Failed | ${FAILED:-0} |"
+              echo "| Skipped | ${SKIPPED:-0} |"
+            else
+              echo "⚠️ TRX report not found at \`${TRX_FILE}\`."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload integration test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.INTEGRATION_TEST_ARTIFACT_NAME }}
+          path: ${{ env.INTEGRATION_TEST_RESULTS_DIR }}/**/*.trx
+          if-no-files-found: ignore
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}

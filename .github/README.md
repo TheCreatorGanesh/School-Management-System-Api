@@ -9,6 +9,7 @@ All GitHub Actions workflows in `.github/workflows/` are **100% configuration-dr
 | Workflow | File | Triggers | Purpose |
 | :--- | :--- | :--- | :--- |
 | **PR Validation & Code Coverage** | `pr-validation.yml` | PR to `main`, manual | Restores, builds, runs unit tests with coverage, enforces minimum threshold, and uploads HTML coverage report |
+| **API Integration Tests** | `ci-integration-tests.yml` | PR to `main`, push to `main`, manual | Starts `postgres:17-alpine` & `SchoolAdmissions.API` (or targets `dev`/`stg` via `workflow_dispatch`), runs black-box integration tests, and uploads `.trx` results |
 | **Code Formatting** | `code-formatting.yml` | PR to `main`, push to `main`, manual | Enforces `dotnet format --verify-no-changes` |
 | **Security & Compliance** | `security.yml` | PR to `main`, push to `main`, weekly cron, manual | Runs Gitleaks secret scanning, NuGet CVE audit, and CodeQL SAST analysis |
 | **Periodic Library Update** | `dependency-update.yml` | Weekly cron, manual | Upgrades NuGet dependencies via `dotnet-outdated`, runs tests, and opens an automated PR |
@@ -70,6 +71,28 @@ Add these under **GitHub Repository → Settings → Secrets and variables → A
 | Variable | Value | Description |
 | :--- | :--- | :--- |
 | `RELEASE_DRAFTER_CONFIG` | `release-drafter.yml` | Config filename inside `.github/` |
+
+### 7. API Integration Tests (`ci-integration-tests.yml`)
+
+| Variable | Value | Description |
+| :--- | :--- | :--- |
+| `INTEGRATION_API_PROJECT` | `api/src/SchoolAdmissions.API/SchoolAdmissions.API.csproj` | API `.csproj` path started for local PR/`main` runs |
+| `INTEGRATION_TEST_PROJECT` | `api/tests/SchoolAdmissions.IntegrationTests/SchoolAdmissions.IntegrationTests.csproj` | Integration test `.csproj` path |
+| `INTEGRATION_TEST_RESULTS_DIR` | `./IntegrationTestResults` | Directory for `.trx` integration test output |
+| `INTEGRATION_TRX_LOG_FILE` | `integration-tests.trx` | TRX test report filename |
+| `INTEGRATION_TEST_ARTIFACT_NAME` | `integration-test-results` | Uploaded workflow artifact name |
+| `INTEGRATION_API_PORT` | `8080` | Local API port used during CI runs |
+| `INTEGRATION_POSTGRES_DB` | `SchoolManagement` | PostgreSQL database name for `postgres:17-alpine` |
+| `INTEGRATION_POSTGRES_USER` | `postgres` | PostgreSQL username for `postgres:17-alpine` |
+| `INTEGRATION_DEV_API_URL` | `https://...` | Optional base URL for `workflow_dispatch` `dev` target |
+| `INTEGRATION_STG_API_URL` | `https://...` | Optional base URL for `workflow_dispatch` `stg` target |
+
+#### Optional Repository Secrets (`ci-integration-tests.yml`)
+
+| Secret | Description |
+| :--- | :--- |
+| `INTEGRATION_POSTGRES_PASSWORD` | PostgreSQL password for local CI service container (defaults to `postgres` if unset) |
+| `JWT_KEY` | JWT signing key for `SchoolAdmissions.API` during local CI runs (defaults to a CI test key if unset) |
 
 ---
 
