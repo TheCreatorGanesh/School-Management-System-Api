@@ -1,0 +1,14 @@
+[extend]
+# Uses default Gitleaks rule configuration
+useDefault = true
+
+[allowlist]
+description = "Allowlist historical dummy test key and sample doc commits"
+commits = [
+  "8ed8e597e962ae304cb9f21e3124addf027aa95e",
+  "6a1a11715558c70d59cecce7646cc6240843e9c2",
+  "9d6767f94032d660e977e0c35420c79ef8b35e9f",
+  "ce538317cdaaeff7cbd668436b585c10b6d29908",
+  "8cda56608f16434e48c8607cc29acaa1fcc286f3",
+  "0478ac14b93cf3ca0321b403d1c277e0ea2220d4"
+]
