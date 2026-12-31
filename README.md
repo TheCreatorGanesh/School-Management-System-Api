@@ -278,3 +278,21 @@ To add a new database table or modify existing columns:
 ## 📄 License
 
 This project is licensed under the [Proprietary License - All Rights Reserved](LICENSE).
+
+---
+
+## 🧹 Pre-Commit Secret Scanning
+
+This repository uses [Husky.Net](https://alirezanet.github.io/Husky.Net/) and [Gitleaks](https://github.com/gitleaks/gitleaks) to scan staged changes and block commits containing secrets.
+
+1. Install Gitleaks (required for pre-commit secret scanning):
+
+   ```bash
+   brew install gitleaks
+   ```
+
+2. Install the local .NET tools and Git hooks:
+
+   ```bash
+   dotnet tool restore && dotnet husky install
+   ```
