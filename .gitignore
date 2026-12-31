@@ -36,8 +36,25 @@ ScaffoldingReadMe.txt
 # NuGet Symbol Packages
 *.snupkg
 
-# dotenv environment variables file
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.vspscc
+*.vssscc
+packages/
+
+# dotenv environment variables & secret files
 .env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Others
 ~$*
@@ -47,9 +64,14 @@ CodeCoverage/
 # MSBuild Binary and Structured Log
 *.binlog
 
-# MSTest test Results
+# MSTest / Test Results & Coverage
 [Tt]est[Rr]esult*/
 [Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+Coverage/
 
 # NUnit
 *.VisualState.xml
@@ -68,7 +90,8 @@ nunit-*.xml
 # AI temp artifacts
 .temp/*
 !.temp/README.md
-.local
+.local/
+Library/
 .DS_Store
 .DS_Store?
 ._*
